@@ -40,96 +40,101 @@ function executeBenchmark() {
 # experiment setups
 
 function runNoInstrumentation {
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_NOINSTR}"
-	java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
-		-cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
-		moobench.measurementHarness.BenchmarkMain \
-		--output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_NOINSTR}"
+    java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
+        -cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
+        moobench.measurementHarness.BenchmarkMain \
+        --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
 function runInspectITDeactivated {
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
-	sleep "${SLEEP_TIME}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_INSPECTIT_DEACTIVATED}"
-	java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
-		-cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
-		moobench.measurementHarness.BenchmarkMain \
-		--output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		--force-terminate \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	sleep "${SLEEP_TIME}"
+    k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
+    sleep "${SLEEP_TIME}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_INSPECTIT_DEACTIVATED}"
+    java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
+        -cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
+        moobench.measurementHarness.BenchmarkMain \
+        --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        --force-terminate \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    sleep "${SLEEP_TIME}"
 }
 
 function runInspectITNullWriter {
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
-	sleep "${SLEEP_TIME}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_INSPECTIT_NULLWRITER}"
-	java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
-		-cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
-		moobench.measurementHarness.BenchmarkMain \
-		--output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		--force-terminate \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	sleep "${SLEEP_TIME}"
+    k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
+    sleep "${SLEEP_TIME}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_INSPECTIT_NULLWRITER}"
+    java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
+        -cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
+        moobench.measurementHarness.BenchmarkMain \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        --force-terminate \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    sleep "${SLEEP_TIME}"
 }
 
 function runInspectITZipkin {
-	# InspectIT (minimal)
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	startZipkin
-	sleep "${SLEEP_TIME}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_INSPECTIT_ZIPKIN}"
-	java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
-		-cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
-		moobench.measurementHarness.BenchmarkMain \
-		--output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		--force-terminate \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	stopBackgroundProcess
-	sleep "${SLEEP_TIME}"
+    # InspectIT (minimal)
+    k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    startZipkin
+    sleep "${SLEEP_TIME}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_INSPECTIT_ZIPKIN}"
+    java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
+        -cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
+        moobench.measurementHarness.BenchmarkMain \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        --force-terminate \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    stopBackgroundProcess
+    sleep "${SLEEP_TIME}"
 }
 
 function runInspectITPrometheus {
-	# InspectIT (minimal)
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	startPrometheus 8888
-	sleep "${SLEEP_TIME}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_INSPECTIT_PROMETHEUS}"
-	java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
-		-cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
-		moobench.measurementHarness.BenchmarkMain \
-		--output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		--force-terminate \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	stopBackgroundProcess
-	sleep $SLEEP_TIME
+    # InspectIT (minimal)
+    k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    startPrometheus 8888
+    sleep "${SLEEP_TIME}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_INSPECTIT_PROMETHEUS}"
+    java $DEFAULT_JVM_OPTS $JAVA_OPTS $SU_T_JAVA_OPTS \
+        -cp ../../SuT-java/lib/SuT-java.jar:../../SuT-java/lib/jcommander-1.72.jar \
+        moobench.measurementHarness.BenchmarkMain \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        --force-terminate \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    stopBackgroundProcess
+    sleep $SLEEP_TIME
 }
 
 # end

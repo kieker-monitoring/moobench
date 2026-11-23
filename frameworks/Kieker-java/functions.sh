@@ -77,14 +77,14 @@ function executeExperiment() {
 	RESULT_FILE="${RAWFN}-${loop}-${recursion}-${index}.csv"
 	LOG_FILE="${RESULTS_DIR}/output_${loop}_${RECURSION_DEPTH}_${index}.txt"
 
-	"${MOOBENCH_BIN}" \
-		--output-filename "${RESULT_FILE}" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads $THREADS \
-		--recursion-depth "${recursion}" \
-		--energy-output "${RAWFN}-energy.csv" \
-		${MORE_PARAMS} &>"${LOG_FILE}"
+  "${MOOBENCH_BIN}" \
+    --output-filename "${RESULT_FILE}" \
+    --total-calls "${TOTAL_NUM_OF_CALLS}" \
+    --method-time "${METHOD_TIME}" \
+    --total-threads $THREADS \
+    --recursion-depth "${recursion}" \
+    $(energyParams) \
+    ${MORE_PARAMS} &> "${LOG_FILE}"
 
 	if [ ! -f "${RESULT_FILE}" ]; then
 		info "---------------------------------------------------"

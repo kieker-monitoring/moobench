@@ -41,21 +41,22 @@ function executeBenchmark {
 }
 
 function runExperiment {
-	# No instrumentation
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	if [[ "$k" -gt 0 ]]; then
-		startScouterServer
-	fi
-	export SU_T_JAVA_OPTS="${SCOUTER_CONFIG[$k]}"
-	"${MOOBENCH_BIN}" \
-		--output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	if [[ "$k" -gt 0 ]]; then
-		stopScouterServer
-	fi
+    # No instrumentation
+  k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    if [[ "$k" -gt 0 ]]; then
+     startScouterServer
+  fi
+    export SU_T_JAVA_OPTS="${SCOUTER_CONFIG[$k]}"
+    "${MOOBENCH_BIN}" \
+    --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    if [[ "$k" -gt 0 ]]; then
+     stopScouterServer
+  fi
 }

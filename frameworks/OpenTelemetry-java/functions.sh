@@ -54,113 +54,120 @@ function executeBenchmark() {
 # experiment setups
 
 function runNoInstrumentation {
-	# No instrumentation
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_NOINSTR}"
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    # No instrumentation
+    k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_NOINSTR}"
+    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
 function runOpenTelemetryNoLogging {
-	# OpenTelemetry Instrumentation Logging Deactivated
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_LOGGING_DEACTIVATED}"
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    # OpenTelemetry Instrumentation Logging Deactivated
+    k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_LOGGING_DEACTIVATED}"
+    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
 function runOpenTelemetryLogging {
-	# OpenTelemetry Instrumentation Logging
-	k=$1
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_LOGGING}"
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	if [ ! "$DEBUG" = true ]; then
-		rm "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	else
-		debug "Keeping opentelemetry logging file"
-	fi
+    # OpenTelemetry Instrumentation Logging
+    k=$1
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_LOGGING}"
+    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    if [ ! "$DEBUG" = true ]; then
+        rm "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+  else
+        debug "Keeping opentelemetry logging file"
+  fi
 }
 
 function runOpenTelemetryZipkin {
-	# OpenTelemetry Instrumentation Zipkin
-	k=$1
-	startZipkin
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_ZIPKIN}"
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	stopBackgroundProcess
-	sleep "${SLEEP_TIME}"
+    # OpenTelemetry Instrumentation Zipkin
+    k=$1
+    startZipkin
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_ZIPKIN}"
+    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    stopBackgroundProcess
+    sleep "${SLEEP_TIME}"
 }
 
 function runOpenTelemetryZipkinCassandra {
-	# OpenTelemetry Instrumentation Zipkin
-	k=$1
-	startCassandra
-	startZipkin
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_ZIPKIN}"
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	stopCassandra
-	stopBackgroundProcess
-	sleep "${SLEEP_TIME}"
+    # OpenTelemetry Instrumentation Zipkin
+    k=$1
+    startCassandra
+    startZipkin
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_ZIPKIN}"
+    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    stopCassandra
+    stopBackgroundProcess
+    sleep "${SLEEP_TIME}"
 }
 
 function runOpenTelemetryJaeger {
-	# OpenTelemetry Instrumentation Jaeger
-	k=$1
-	startJaeger
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_JAEGER}"
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	stopBackgroundProcess
-	sleep "${SLEEP_TIME}"
+    # OpenTelemetry Instrumentation Jaeger
+    k=$1
+    startJaeger
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_JAEGER}"
+    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    stopBackgroundProcess
+    sleep "${SLEEP_TIME}"
 }
 
 function runOpenTelemetryPrometheus {
-	# OpenTelemetry Instrumentation Prometheus
-	k=$1
-	startPrometheus 9464
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_PROMETHEUS}"
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
-	stopBackgroundProcess
-	sleep $SLEEP_TIME
+    # OpenTelemetry Instrumentation Prometheus
+    k=$1
+    startPrometheus 9464
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_PROMETHEUS}"
+    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    stopBackgroundProcess
+    sleep $SLEEP_TIME
 }
 
 # end

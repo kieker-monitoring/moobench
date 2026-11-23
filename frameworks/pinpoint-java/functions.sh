@@ -236,15 +236,17 @@ function executeBenchmark() {
 # experiment setups
 
 function runNoInstrumentation {
-	# No instrumentation
-	info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
-	export SU_T_JAVA_OPTS="${JAVA_ARGS_NOINSTR}"
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS} &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+
+    # No instrumentation
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_NOINSTR}"
+    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
 function startPinpointServers {
@@ -300,13 +302,14 @@ function runPinpointBasic {
 	setPinpointConfig
 	startPinpointServers
 
-	"${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
-		--total-calls "${TOTAL_NUM_OF_CALLS}" \
-		--method-time "${METHOD_TIME}" \
-		--total-threads "${THREADS}" \
-		--recursion-depth "${RECURSION_DEPTH}" \
-		${MORE_PARAMS}
-	stopPinpointServers
+   "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS}
+   stopPinpointServers
 }
 
 # end
