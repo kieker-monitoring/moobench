@@ -76,3 +76,7 @@ frameworks/k-perf-kotlin/*.txt
 kotlin-js-store/
 DEBUG.txt
 /tools/compile-results/.project
+
+# CSharp specific
+tools/SuT-CSharp/obj/
+tools/SuT-CSharp/build/
