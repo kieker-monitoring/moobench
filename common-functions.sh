@@ -92,15 +92,19 @@ source("${RSCRIPT_PATH}")
 EOF
 }
 
+# Directory for downloaded data sinks (Zipkin, Jaeger), shared by all frameworks;
+# a sink is only downloaded if it is not present there yet.
+MISC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")"; pwd)/tools/misc"
+
 function startZipkin {
-	if [ ! -d "${BASE_DIR}/zipkin" ] || [ ! -f "${BASE_DIR}/zipkin/zipkin.jar" ]; then
-		mkdir -p "${BASE_DIR}/zipkin"
-		cd "${BASE_DIR}/zipkin"
+	if [ ! -f "${MISC_DIR}/zipkin/zipkin.jar" ]; then
+		mkdir -p "${MISC_DIR}/zipkin"
+		cd "${MISC_DIR}/zipkin"
 		curl -sSL https://zipkin.io/quickstart.sh | bash -s
 	else
-		cd "${BASE_DIR}/zipkin"
+		cd "${MISC_DIR}/zipkin"
 	fi
-	java -Xmx6g -jar "${BASE_DIR}/zipkin/zipkin.jar" &>"${BASE_DIR}/zipkin/zipkin.txt" &
+	java -Xmx6g -jar "${MISC_DIR}/zipkin/zipkin.jar" &>"${MISC_DIR}/zipkin/zipkin.txt" &
 	pid=$!
 	sleep 5
 	cd "${BASE_DIR}"
@@ -123,6 +127,36 @@ function startPrometheus {
 
 function stopBackgroundProcess {
 	kill $pid
+}
+
+# Jaeger v2 (single binary, in-memory storage) as OTLP sink; no docker needed.
+JAEGER_VERSION=${JAEGER_VERSION:-2.22.0}
+
+function getJaeger {
+	local jaegerDir="${MISC_DIR}/jaeger-${JAEGER_VERSION}-linux-amd64"
+	if [ ! -x "${jaegerDir}/jaeger" ]; then
+		local archive="jaeger-${JAEGER_VERSION}-linux-amd64"
+		local url="https://github.com/jaegertracing/jaeger/releases/download/v${JAEGER_VERSION}"
+		mkdir -p "${MISC_DIR}"
+		cd "${MISC_DIR}"
+		curl -sSfLO "${url}/${archive}.tar.gz"
+		curl -sSfLO "${url}/${archive}.sha256sum.txt"
+		if ! sha256sum -c "${archive}.sha256sum.txt"; then
+			error "Checksum of jaeger binary does not match"
+			exit 1
+		fi
+		tar -xzf "${archive}.tar.gz"
+		rm -f "${archive}.tar.gz" "${archive}.sha256sum.txt" "${jaegerDir}/example-hotrod"
+		cd "${BASE_DIR}"
+	fi
+}
+
+# Starts Jaeger, which receives OTLP on ports 4317 (gRPC) and 4318 (HTTP)
+function startJaegerOtlp {
+	getJaeger
+	"${MISC_DIR}/jaeger-${JAEGER_VERSION}-linux-amd64/jaeger" &>"${RESULTS_DIR}/jaeger-${i}.log" &
+	pid=$!
+	sleep 5
 }
 
 function writeConfiguration() {
