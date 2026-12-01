@@ -23,9 +23,9 @@ function getAgent {
 	cd "${BASE_DIR}"
 	wget https://zenodo.org/records/${ZENODO_RECORD}/files/apache-skywalking-apm-${APM_VERSION}-bin.zip
 	unzip apache-skywalking-apm-${APM_VERSION}-bin.zip
-	cp "${BASE_DIR}/skywalking-agent/optional-plugins/apm-customize-enhance-plugin-${AGENT_VERSION}.jar" "${BASE_DIR}/skywalking-agent/plugins/"
 	wget https://zenodo.org/records/${ZENODO_RECORD}/files/apache-skywalking-java-agent-${AGENT_VERSION}.zip
 	unzip apache-skywalking-java-agent-${AGENT_VERSION}.zip
+	cp "${BASE_DIR}/skywalking-agent/optional-plugins/apm-customize-enhance-plugin-${AGENT_VERSION}.jar" "${BASE_DIR}/skywalking-agent/plugins/"
 	cd "${BASE_DIR}"
 }
 
