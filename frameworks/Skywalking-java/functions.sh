@@ -9,9 +9,11 @@ fi
 # Skywalking Java Agent version
 AGENT_VERSION="9.8.0"
 # Skywalking APM version
-APM_VERSION="11.0.0"
-# Skywalking BanyanDB version, check config/bydb.dependencies.properties in Skywalking apm for version
+APM_VERSION="11.1.0"
+# Skywalking BanyanDB version, check "compatibleServerApiVersions" in config/bydb.yml in Skywalking apm for version
 BANYANDB_VERSION="0.11.1"
+# Zenodo record for the Skywalking APM server and agent
+ZENODO_RECORD="24497511"
 
 # Gets the skywalking agent and APM server
 # Commented code uses archive.apache.org which is too slow for Github actions but should be always available.
@@ -19,13 +21,11 @@ BANYANDB_VERSION="0.11.1"
 function getAgent {
 	mkdir "${BASE_DIR}/skywalking-agent"
 	cd "${BASE_DIR}"
-	#wget https://archive.apache.org/dist/skywalking/java-agent/${AGENT_VERSION}/apache-skywalking-java-agent-${AGENT_VERSION}.tgz
-	wget https://dlcdn.apache.org/skywalking/java-agent/${AGENT_VERSION}/apache-skywalking-java-agent-${AGENT_VERSION}.tgz
-	tar -xvzf apache-skywalking-java-agent-${AGENT_VERSION}.tgz
+	wget https://zenodo.org/records/${ZENODO_RECORD}/files/apache-skywalking-apm-${APM_VERSION}-bin.zip
+	unzip apache-skywalking-apm-${APM_VERSION}-bin.zip
 	cp "${BASE_DIR}/skywalking-agent/optional-plugins/apm-customize-enhance-plugin-${AGENT_VERSION}.jar" "${BASE_DIR}/skywalking-agent/plugins/"
-	#wget https://archive.apache.org/dist/skywalking/${APM_VERSION}/apache-skywalking-apm-${APM_VERSION}.tar.gz
-	wget https://dlcdn.apache.org/skywalking/${APM_VERSION}/apache-skywalking-apm-${APM_VERSION}-bin.tar.gz
-	tar -xvzf apache-skywalking-apm-${APM_VERSION}-bin.tar.gz
+	wget https://zenodo.org/records/${ZENODO_RECORD}/files/apache-skywalking-java-agent-${AGENT_VERSION}.zip
+	unzip apache-skywalking-java-agent-${AGENT_VERSION}.zip
 	cd "${BASE_DIR}"
 }
 
