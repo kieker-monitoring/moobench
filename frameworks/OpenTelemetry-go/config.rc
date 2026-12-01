@@ -1,0 +1,11 @@
+# OpenTelemetry-go configuration
+
+source ${MAIN_DIR}/config.rc
+
+# uninstrumented Go SuT (baseline) and the OpenTelemetry-instrumented SuT
+SUT_GO_DIR="${MAIN_DIR}/tools/SuT-go"
+SUT_GO_BIN="${SUT_GO_DIR}/build/sut-go"
+OTEL_GO_DIR="${MAIN_DIR}/tools/SuT-go-OpenTelemetry"
+OTEL_GO_BIN="${OTEL_GO_DIR}/build/sut-go-opentelemetry"
+
+GO_BIN=$(command -v go)
