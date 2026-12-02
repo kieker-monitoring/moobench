@@ -2,7 +2,7 @@
 
 ## Generate Results file
 function run-r() {
-	R --vanilla --silent <<EOF
+  R --vanilla --silent << EOF
 results_fn="${RAWFN}"
 outtxt_fn="${RESULTS_DIR}/results-text.txt"
 outcsv_fn="${RESULTS_DIR}/results-text.csv"
@@ -16,21 +16,21 @@ EOF
 }
 
 function createVariantsString {
-	local LABELS=""
-	local variants=$(ls ${RESULTS_DIR} | grep ".csv" | awk -F'[.-]' '{print $4}' | sort | uniq | sed '/^[[:space:]]*$/d')
-	for variant in $variants; do
-		if [ -z "$LABELS" ]; then
-			LABELS="\"$variant\""
-		else
-			LABELS="$LABELS, \"$variant\""
-		fi
-	done
-	echo $LABELS
+  local LABELS=""
+  local variants=$(ls ${RESULTS_DIR} | grep ".csv" | awk -F'[.-]' '{print $4}' | sort | uniq | sed '/^[[:space:]]*$/d')
+  for variant in $variants; do
+    if [ -z "$LABELS" ]; then
+      LABELS="\"$variant\""
+    else
+      LABELS="$LABELS, \"$variant\""
+    fi
+  done
+  echo $LABELS
 }
 
 function createLatexTable {
-	cat ${RESULTS_DIR}/results-text.txt | tail -n 8 >transposeMe.csv
-	awk '
+  cat ${RESULTS_DIR}/results-text.txt | tail -n 8 > transposeMe.csv
+  awk '
 	{ 
 	    for (i=1; i<=NF; i++)  {
 		a[NR,i] = $i
@@ -45,14 +45,14 @@ function createLatexTable {
 		}
 		print str
 	    }
-	}' transposeMe.csv >transposed.csv
+	}' transposeMe.csv > transposed.csv
 
-	cat transposed.csv | awk '{print "["$1-$3";"$1+$3"] & "$2}'
+  cat transposed.csv | awk '{print "["$1-$3";"$1+$3"] & "$2}'
 }
 
 if [ "$#" -lt 1 ]; then
-	echo "Please pass folder with MooBench CSV files for analysis!"
-	exit 1
+  echo "Please pass folder with MooBench CSV files for analysis!"
+  exit 1
 fi
 
 RESULTS_DIR=$1
