@@ -1,0 +1,6 @@
+TITLE[0]="No instrumentation"
+TITLE[1]="OpenTelemetry No Export"
+TITLE[2]="OpenTelemetry Zipkin"
+TITLE[3]="OpenTelemetry Prometheus"
+TITLE[4]="OpenTelemetry OTLP (Jaeger)"
+TITLE[5]="OpenTelemetry Console"

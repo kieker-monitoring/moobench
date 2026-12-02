@@ -1,0 +1,13 @@
+# OpenTelemetry-CSharp configuration
+
+source ${MAIN_DIR}/config.rc
+
+# uninstrumented C# SuT (baseline) and the OpenTelemetry-instrumented SuT
+SUT_CSHARP_DIR="${MAIN_DIR}/tools/SuT-CSharp"
+SUT_CSHARP_BIN="${SUT_CSHARP_DIR}/build/SuT-CSharp"
+OTEL_CSHARP_DIR="${MAIN_DIR}/tools/SuT-CSharp-OpenTelemetry"
+OTEL_CSHARP_BIN="${OTEL_CSHARP_DIR}/build/SuT-CSharp-OpenTelemetry"
+
+DOTNET_BIN=$(command -v dotnet)
+export DOTNET_CLI_TELEMETRY_OPTOUT=1
+export DOTNET_NOLOGO=1
