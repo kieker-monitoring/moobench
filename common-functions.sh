@@ -141,11 +141,12 @@ function getJaeger {
 		cd "${MISC_DIR}"
 		curl -sSfLO "${url}/${archive}.tar.gz"
 		curl -sSfLO "${url}/${archive}.sha256sum.txt"
+		tar -xzf "${archive}.tar.gz"
 		if ! sha256sum -c "${archive}.sha256sum.txt"; then
 			error "Checksum of jaeger binary does not match"
 			exit 1
 		fi
-		tar -xzf "${archive}.tar.gz"
+		
 		rm -f "${archive}.tar.gz" "${archive}.sha256sum.txt" "${jaegerDir}/example-hotrod"
 		cd "${BASE_DIR}"
 	fi
