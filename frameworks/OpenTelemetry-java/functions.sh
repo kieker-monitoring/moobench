@@ -14,19 +14,6 @@ function getAgent() {
   fi
 }
 
-function startJaeger {
-  if [ ! -d "${BASE_DIR}/jaeger-1.24.0-linux-amd64" ]; then
-    cd "${BASE_DIR}"
-    wget https://github.com/jaegertracing/jaeger/releases/download/v1.24.0/jaeger-1.24.0-linux-amd64.tar.gz
-    tar -xvf jaeger-1.24.0-linux-amd64.tar.gz
-    rm jaeger-1.24.0-linux-amd64.tar.gz
-  fi
-
-  cd "${BASE_DIR}/jaeger-1.24.0-linux-amd64"
-  "${BASE_DIR}/jaeger-1.24.0-linux-amd64/jaeger-all-in-one" &> "${BASE_DIR}/jaeger-1.24.0-linux-amd64/jaeger.log" &
-  cd "${BASE_DIR}"
-}
-
 function cleanup {
   [ -f "${BASE_DIR}/hotspot.log" ] && mv "${BASE_DIR}/hotspot.log" "${RESULTS_DIR}/hotspot-${i}-$RECURSION_DEPTH-${k}.log"
   echo >> "${BASE_DIR}/OpenTelemetry.log"
@@ -44,6 +31,7 @@ function executeBenchmark() {
     2) runOpenTelemetryLogging 2 ;;
     3) runOpenTelemetryZipkin 3 ;;
     4) runOpenTelemetryPrometheus 4 ;;
+    5) runOpenTelemetryJaeger 5 ;;
     6) runOpenTelemetryZipkinCassandra 6 ;;
     esac
 
@@ -139,7 +127,7 @@ function runOpenTelemetryZipkinCassandra {
 function runOpenTelemetryJaeger {
     # OpenTelemetry Instrumentation Jaeger
     k=$1
-    startJaeger
+    startJaegerOtlp
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_JAEGER}"
     "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
