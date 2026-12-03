@@ -1,0 +1,22 @@
+# OpenTelemetry-PHP configuration
+
+source ${MAIN_DIR}/config.rc
+
+# uninstrumented PHP SuT; the OpenTelemetry instrumentation (hooks.php and its
+# composer dependencies in this directory) is loaded in front of the
+# unmodified SuT via auto_prepend_file
+SUT_PHP_DIR="${MAIN_DIR}/tools/SuT-PHP"
+SUT_PHP_SCRIPT="${SUT_PHP_DIR}/benchmark.php"
+OTEL_PHP_DIR="${BASE_DIR}/OpenTelemetry-config"
+OTEL_PHP_HOOKS="${OTEL_PHP_DIR}/hooks.php"
+
+PHP_BIN=$(command -v php)
+COMPOSER_BIN=$(command -v composer)
+
+# Arguments for all configurations (baseline included); OPcache with the
+# tracing JIT is enabled by default, set PHP_ARGS="" to measure without it
+PHP_ARGS=${PHP_ARGS-"-d memory_limit=-1 -d opcache.enable_cli=1 -d opcache.jit=tracing -d opcache.jit_buffer_size=128M"}
+
+# Extensions are only loaded for the instrumented configurations;
+# ext-protobuf speeds up the OTLP serialization
+PHP_OTEL_ARGS="-d extension=opentelemetry -d extension=protobuf -d auto_prepend_file=${OTEL_PHP_HOOKS}"

@@ -1,0 +1,21 @@
+{
+    "name": "moobench/opentelemetry-php",
+    "description": "OpenTelemetry instrumentation for the MooBench PHP system under test (tools/SuT-PHP)",
+    "type": "project",
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=8.1",
+        "ext-opentelemetry": "*",
+        "open-telemetry/sdk": "^1.0",
+        "open-telemetry/exporter-zipkin": "^1.0",
+        "open-telemetry/exporter-otlp": "^1.0",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": false,
+            "tbachert/spi": true
+        },
+        "optimize-autoloader": true
+    }
+}

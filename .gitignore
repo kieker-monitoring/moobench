@@ -51,6 +51,7 @@ frameworks/pinpoint-java/results-pinpoint-java/
 frameworks/pinpoint-java/exp-results-pinpoint-java/
 frameworks/bpftrace-java/results-bpftrace-java/
 frameworks/k-perf-kotlin/results-k-perf-kotlin/
+frameworks/OpenTelemetry-PHP/results-OpenTelemetry-PHP/
 
 # Do not store pinpoint temporary data
 frameworks/pinpoint-java/logs/
@@ -80,3 +81,6 @@ DEBUG.txt
 # CSharp specific
 tools/SuT-CSharp/obj/
 tools/SuT-CSharp/build/
+
+# PHP specific
+frameworks/OpenTelemetry-PHP/OpenTelemetry-config/vendor/
