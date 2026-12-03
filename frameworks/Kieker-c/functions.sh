@@ -15,7 +15,8 @@ function getAgent() {
 
   # note: if it already exists
   if [ -d "${KIEKER_4_C_DIR}" ]; then
-    rm -rf "${KIEKER_4_C_DIR}"
+    echo "Kieker4c already exists, skipping download; delete if you want to update."
+    return
   fi
   "${GIT}" clone "${KIEKER_4_C_REPO_URL}"
   checkDirectory kieker-c "${KIEKER_4_C_DIR}"
