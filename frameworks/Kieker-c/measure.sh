@@ -5,18 +5,6 @@
 #
 # Usage: benchmark.sh
 
-if [ -z "${PYTHON}" ]; then
-        PYTHON=`which python3`
-else
-        PYTHON=$(command -v "${PYTHON}")
-fi
-
-VENV_DIR=".venv"
-${PYTHON} -m venv ${VENV_DIR}
-source ${VENV_DIR}/bin/activate
-PYTHON=$(which python)
-PIP=$(which pip)
-
 # configure base dir
 BASE_DIR=$(cd "$(dirname "$0")"; pwd)
 MAIN_DIR="${BASE_DIR}/../.."
@@ -94,9 +82,3 @@ RECEIVER[1]="java -jar receiver/receiver.jar 5678"
 RECEIVER[2]="java -jar receiver/receiver.jar 5678"
 
 executeAllLoops
-
-deactivate
-rm -rf ${VENV_DIR}
-
-exit 0
-# end
