@@ -18,16 +18,10 @@ function getAgent() {
     echo "Kieker4c already exists, skipping download; delete if you want to update."
     return
   fi
+  
   "${GIT}" clone "${KIEKER_4_C_REPO_URL}"
   checkDirectory kieker-c "${KIEKER_4_C_DIR}"
-  cd "${KIEKER_4_C_DIR}"
-
-  # get kieker for C
-  mkdir "${MONITORING_LIB_DIR}"
-  cd "${MONITORING_LIB_DIR}"
-
-  git clone https://github.com/kieker-monitoring/kieker-lang-pack-c.git
-  cd kieker-lang-pack-c/source/
+  cd "${KIEKER_4_C_DIR}"/source
 
   libtoolize
   aclocal
