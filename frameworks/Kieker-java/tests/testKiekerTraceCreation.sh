@@ -4,7 +4,7 @@ setup() {
   load "$BATS_TEST_DIRNAME/../../../test/test_helper/bats-support/load"
   load "$BATS_TEST_DIRNAME/../../../test/test_helper/bats-assert/load"
 
-  DIR="$( cd "$( dirname "$BATS_TEST_FILENAME" )" >/dev/null 2>&1 && pwd )"
+  DIR="$(cd "$(dirname "$BATS_TEST_FILENAME")" > /dev/null 2>&1 && pwd)"
   PATH="$DIR/../src:$PATH"
 }
 
@@ -32,10 +32,10 @@ setup() {
   run ./measure.sh
   assert_output --partial '# 1.10.0 No instrumentation'
   assert_output --partial '# 1.10.3 Text file'
-  
+
   [ "$status" -eq 0 ]
   run bash -c "grep '\$1' data/kieker-*/*.dat | wc -l"
-  expected=$(( RECURSION_DEPTH * TOTAL_NUM_OF_CALLS ))
+  expected=$((RECURSION_DEPTH * TOTAL_NUM_OF_CALLS))
   assert_output "$expected"
 
   unset -f rm

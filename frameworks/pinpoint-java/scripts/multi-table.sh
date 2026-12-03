@@ -24,21 +24,21 @@ fi
 
 function create_table_number_list() {
   if ! [[ "$START_INDEX" =~ ^[0-9]{1,"$PADDING_LENGTH"}$ ]] || ! [[ "$END_INDEX" =~ ^[0-9]{1,"$PADDING_LENGTH"}$ ]]; then
-      echo "START_INDEX and END_INDEX must be non-negative integers up to ${PADDING_LENGTH} digits."
-      exit 1
+    echo "START_INDEX and END_INDEX must be non-negative integers up to ${PADDING_LENGTH} digits."
+    exit 1
   fi
 
   # Create list with leading zeros
   NUM_LIST=()
   for ((i = 10#$START_INDEX; i <= 10#$END_INDEX; i++)); do
-      NUM=$(printf "%0${PADDING_LENGTH}d" "$i")
-      NUM_LIST+=("$NUM")
+    NUM=$(printf "%0${PADDING_LENGTH}d" "$i")
+    NUM_LIST+=("$NUM")
   done
 
   # Check if list is not empty
   if [ ${#NUM_LIST[@]} -eq 0 ]; then
-      echo "NO argument created with START_INDEX:${START_INDEX} and END_INDEX:${END_INDEX}"
-      exit 1
+    echo "NO argument created with START_INDEX:${START_INDEX} and END_INDEX:${END_INDEX}"
+    exit 1
   fi
 }
 
@@ -55,7 +55,7 @@ function generate_config() {
     JSON_FILE="${NUM}${JSON_SUFFIX}"
     # Create JSON file using template file
     sed -e "s/\${NUM}/${NUM}/g" \
-        "${TEMPLATE_FILE}" > "${JSON_FILE}"
+      "${TEMPLATE_FILE}" > "${JSON_FILE}"
     echo "  Configuration file ${JSON_FILE} generated successfully."
   done
 }
@@ -76,10 +76,10 @@ function add_schema_to_pinot() {
       # Send request
       response=$(
         curl -X 'POST' \
-             "${CONTROLLER_ADDRESS}/schemas?override=true&force=false" \
-             -H 'accept: application/json' \
-             -H 'Content-Type: application/json' \
-             -d @"${JSON_FILE}" \
+          "${CONTROLLER_ADDRESS}/schemas?override=true&force=false" \
+          -H 'accept: application/json' \
+          -H 'Content-Type: application/json' \
+          -d @"${JSON_FILE}" \
           2>&1
       )
       echo "  Response for ${JSON_FILE}: ${response}"
@@ -103,10 +103,10 @@ function add_table_to_pinot() {
       # Send request
       response=$(
         curl -X 'POST' \
-             "${CONTROLLER_ADDRESS}/tables" \
-             -H 'accept: application/json' \
-             -H 'Content-Type: application/json' \
-             -d @"${JSON_FILE}" \
+          "${CONTROLLER_ADDRESS}/tables" \
+          -H 'accept: application/json' \
+          -H 'Content-Type: application/json' \
+          -d @"${JSON_FILE}" \
           2>&1
       )
       echo "  Response for ${JSON_FILE}: ${response}"

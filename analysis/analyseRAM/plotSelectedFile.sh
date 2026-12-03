@@ -35,16 +35,16 @@ for framework in Kieker-java OpenTelemetry-java inspectIT-java elasticapm-java S
     index=5
     ;;
   Skywalking-java | scouter)
-            index=1
-            ;;
-        elasticapm-java)
-            index=2
-            ;;
-        OpenTelemetry-java | inspectIT-java | pinpoint-java)
-            index=3
-            ;;
+    index=1
+    ;;
+  elasticapm-java)
+    index=2
+    ;;
+  OpenTelemetry-java | inspectIT-java | pinpoint-java)
+    index=3
+    ;;
   *)
-    index=0  # fallback, falls etwas nicht passt
+    index=0 # fallback, falls etwas nicht passt
     ;;
   esac
   echo "Analysing $framework"

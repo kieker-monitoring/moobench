@@ -2,8 +2,8 @@
 
 # ensure the script is sourced
 if [ "${BASH_SOURCE[0]}" -ef "$0" ]; then
-    echo "Hey, you should source this script, not execute it!"
-    exit 1
+  echo "Hey, you should source this script, not execute it!"
+  exit 1
 fi
 
 function getAgent() {
@@ -24,16 +24,16 @@ function cleanup {
 }
 
 function executeBenchmark() {
-   for index in $MOOBENCH_CONFIGURATIONS; do
-      case $index in
-         0) runNoInstrumentation 0 ;;
-         1) runInspectITDeactivated 1 ;;
-         2) runInspectITNullWriter 2 ;;
-         3) runInspectITZipkin 3 ;;
-         4) runInspectITPrometheus 4 ;;
+  for index in $MOOBENCH_CONFIGURATIONS; do
+    case $index in
+    0) runNoInstrumentation 0 ;;
+    1) runInspectITDeactivated 1 ;;
+    2) runInspectITNullWriter 2 ;;
+    3) runInspectITZipkin 3 ;;
+    4) runInspectITPrometheus 4 ;;
     esac
 
-      cleanup
+    cleanup
   done
 }
 
@@ -51,6 +51,7 @@ function runNoInstrumentation {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
@@ -68,6 +69,7 @@ function runInspectITDeactivated {
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
         --force-terminate \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     sleep "${SLEEP_TIME}"
 }
@@ -86,6 +88,7 @@ function runInspectITNullWriter {
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
         --force-terminate \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     sleep "${SLEEP_TIME}"
 }
@@ -106,6 +109,7 @@ function runInspectITZipkin {
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
         --force-terminate \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     stopBackgroundProcess
     sleep "${SLEEP_TIME}"
@@ -127,6 +131,7 @@ function runInspectITPrometheus {
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
         --force-terminate \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     stopBackgroundProcess
     sleep $SLEEP_TIME

@@ -2,52 +2,40 @@
 
 # ensure the script is sourced
 if [ "${BASH_SOURCE[0]}" -ef "$0" ]; then
-    echo "Hey, you should source this script, not execute it!"
-    exit 1
+  echo "Hey, you should source this script, not execute it!"
+  exit 1
 fi
 
 function getAgent() {
-    if [ ! -f "${BASE_DIR}/lib/opentelemetry-javaagent.jar" ]; then
-        mkdir -p "${BASE_DIR}/lib"
-        wget --output-document="${AGENT_JAR}" \
-            https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar
+  if [ ! -f "${BASE_DIR}/lib/opentelemetry-javaagent.jar" ]; then
+    mkdir -p "${BASE_DIR}/lib"
+    wget --output-document="${AGENT_JAR}" \
+      https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar
   fi
-}
-
-function startJaeger {
-    if [ ! -d "${BASE_DIR}/jaeger-1.24.0-linux-amd64" ]; then
-        cd "${BASE_DIR}"
-        wget https://github.com/jaegertracing/jaeger/releases/download/v1.24.0/jaeger-1.24.0-linux-amd64.tar.gz
-        tar -xvf jaeger-1.24.0-linux-amd64.tar.gz
-        rm jaeger-1.24.0-linux-amd64.tar.gz
-  fi
-
-    cd "${BASE_DIR}/jaeger-1.24.0-linux-amd64"
-    "${BASE_DIR}/jaeger-1.24.0-linux-amd64/jaeger-all-in-one" &> "${BASE_DIR}/jaeger-1.24.0-linux-amd64/jaeger.log" &
-    cd "${BASE_DIR}"
 }
 
 function cleanup {
-    [ -f "${BASE_DIR}/hotspot.log" ] && mv "${BASE_DIR}/hotspot.log" "${RESULTS_DIR}/hotspot-${i}-$RECURSION_DEPTH-${k}.log"
-    echo >> "${BASE_DIR}/OpenTelemetry.log"
-    echo >> "${BASE_DIR}/OpenTelemetry.log"
-    sync
-    sleep "${SLEEP_TIME}"
+  [ -f "${BASE_DIR}/hotspot.log" ] && mv "${BASE_DIR}/hotspot.log" "${RESULTS_DIR}/hotspot-${i}-$RECURSION_DEPTH-${k}.log"
+  echo >> "${BASE_DIR}/OpenTelemetry.log"
+  echo >> "${BASE_DIR}/OpenTelemetry.log"
+  sync
+  sleep "${SLEEP_TIME}"
 }
 
 ## Execute Benchmark
 function executeBenchmark() {
-   for index in $MOOBENCH_CONFIGURATIONS; do
-      case $index in
-         0) runNoInstrumentation 0 ;;
-         1) runOpenTelemetryNoLogging 1 ;;
-         2) runOpenTelemetryLogging 2 ;;
-         3) runOpenTelemetryZipkin 3 ;;
-         4) runOpenTelemetryPrometheus 4 ;;
-         6) runOpenTelemetryZipkinCassandra 6 ;;
+  for index in $MOOBENCH_CONFIGURATIONS; do
+    case $index in
+    0) runNoInstrumentation 0 ;;
+    1) runOpenTelemetryNoLogging 1 ;;
+    2) runOpenTelemetryLogging 2 ;;
+    3) runOpenTelemetryZipkin 3 ;;
+    4) runOpenTelemetryPrometheus 4 ;;
+    5) runOpenTelemetryJaeger 5 ;;
+    6) runOpenTelemetryZipkinCassandra 6 ;;
     esac
 
-      cleanup
+    cleanup
   done
 }
 
@@ -63,6 +51,7 @@ function runNoInstrumentation {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
@@ -76,6 +65,7 @@ function runOpenTelemetryNoLogging {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
@@ -89,6 +79,7 @@ function runOpenTelemetryLogging {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     if [ ! "$DEBUG" = true ]; then
         rm "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
@@ -108,6 +99,7 @@ function runOpenTelemetryZipkin {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     stopBackgroundProcess
     sleep "${SLEEP_TIME}"
@@ -125,6 +117,7 @@ function runOpenTelemetryZipkinCassandra {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     stopCassandra
     stopBackgroundProcess
@@ -134,7 +127,7 @@ function runOpenTelemetryZipkinCassandra {
 function runOpenTelemetryJaeger {
     # OpenTelemetry Instrumentation Jaeger
     k=$1
-    startJaeger
+    startJaegerOtlp
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_JAEGER}"
     "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
@@ -142,6 +135,7 @@ function runOpenTelemetryJaeger {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     stopBackgroundProcess
     sleep "${SLEEP_TIME}"
@@ -158,6 +152,7 @@ function runOpenTelemetryPrometheus {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     stopBackgroundProcess
     sleep $SLEEP_TIME

@@ -8,8 +8,8 @@ function getHDUsages {
     unzip output-$size.zip
     variants=$(ls . | grep output_ | awk -F'[_.]' '{print $4}' | sort | uniq)
     for variant in $variants; do
-          for file in $(ls output_*_"$size"_"$variant".txt); do
-            cat $file | grep "Disk usage" | awk '{print '$size'";"'$variant'";"$3}'
+      for file in $(ls output_*_"$size"_"$variant".txt); do
+        cat $file | grep "Disk usage" | awk '{print '$size'";"'$variant'";"$3}'
       done
     done >> $resultsfolder/hdusage_$framework.csv
     rm output_*

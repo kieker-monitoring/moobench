@@ -2,22 +2,22 @@
 
 # ensure the script is sourced
 if [ "${BASH_SOURCE[0]}" -ef "$0" ]; then
-    echo "Hey, you should source this script, not execute it!"
-    exit 1
+  echo "Hey, you should source this script, not execute it!"
+  exit 1
 fi
 
 if [ -z "${BASE_DIR}" ] || [ ! -d $BASE_DIR ]; then
-   echo "\$BASE_DIR was empty or not a directory; please set it before calling any function."
+  echo "\$BASE_DIR was empty or not a directory; please set it before calling any function."
 fi
 
 function getAgent() {
-    if [ ! -f "${AGENT_JAR}" ]; then
-        mkdir -p "${BASE_DIR}/pinpoint"
-        cd "${BASE_DIR}/pinpoint"
-        curl -o pinpoint.tar.gz \
-           https://repo1.maven.org/maven2/com/navercorp/pinpoint/pinpoint-agent/$PINPOINT_VERSION/pinpoint-agent-"$PINPOINT_VERSION".tar.gz
-        tar -xf pinpoint.tar.gz
-        cd $BASE_DIR
+  if [ ! -f "${AGENT_JAR}" ]; then
+    mkdir -p "${BASE_DIR}/pinpoint"
+    cd "${BASE_DIR}/pinpoint"
+    curl -o pinpoint.tar.gz \
+      https://repo1.maven.org/maven2/com/navercorp/pinpoint/pinpoint-agent/$PINPOINT_VERSION/pinpoint-agent-"$PINPOINT_VERSION".tar.gz
+    tar -xf pinpoint.tar.gz
+    cd $BASE_DIR
   fi
 }
 
@@ -123,17 +123,17 @@ function waitForStartup {
   echo "Waiting for $fileName to contain $textToWaitFor"
   attempt=0
   while [ $attempt -le 150 ]; do
-     attempt=$(($attempt + 1))
-     echo "Waiting for $fileName to contain $textToWaitFor (attempt: $attempt)..."
-     result=$(cat $fileName 2>&1)
-     if grep -q "$textToWaitFor" <<< $result; then
-       echo "$fileName contains $textToWaitFor!"
-       ls -lah $fileName
-       echo "Result: $result"
-       ls -lah $fileName
-       break
+    attempt=$(($attempt + 1))
+    echo "Waiting for $fileName to contain $textToWaitFor (attempt: $attempt)..."
+    result=$(cat $fileName 2>&1)
+    if grep -q "$textToWaitFor" <<< $result; then
+      echo "$fileName contains $textToWaitFor!"
+      ls -lah $fileName
+      echo "Result: $result"
+      ls -lah $fileName
+      break
     fi
-     sleep 5
+    sleep 5
   done
 
   result=$(cat $fileName 2>&1)
@@ -151,37 +151,37 @@ function waitForStartup {
 
 export PINOT_VERSION=1.6.0
 function startPinot() {
-   echo "Starting Pinot $PINOT_VERSION"
-   docker run -d \
-      --name pinot-quickstart \
-      --net=host \
-      apachepinot/pinot:$PINOT_VERSION QuickStart -type batch
-   docker logs -f pinot-quickstart > ${BASE_DIR}/logs/pinot.log 2>&1 &
+  echo "Starting Pinot $PINOT_VERSION"
+  docker run -d \
+    --name pinot-quickstart \
+    --net=host \
+    apachepinot/pinot:$PINOT_VERSION QuickStart -type batch
+  docker logs -f pinot-quickstart > ${BASE_DIR}/logs/pinot.log 2>&1 &
 
-   waitForStartup ${BASE_DIR}/logs/pinot.log "***** Bootstrap tables *****"
+  waitForStartup ${BASE_DIR}/logs/pinot.log "***** Bootstrap tables *****"
 
-   cd $BASE_DIR/scripts
+  cd $BASE_DIR/scripts
 
-   ./multi-table.sh 0 1 http://localhost:9000 &> ${BASE_DIR}/logs/pinot_multiTable.log
+  ./multi-table.sh 0 1 http://localhost:9000 &> ${BASE_DIR}/logs/pinot_multiTable.log
 
-   cd $BASE_DIR
+  cd $BASE_DIR
 }
 
 function stopPinot {
-   docker rm -f pinot-quickstart
+  docker rm -f pinot-quickstart
 }
 
 function startCollectorAndWeb() {
-   cd pinpoint
+  cd pinpoint
 
-   if [ ! -f pinpoint-collector-starter-${PINPOINT_VERSION}-exec.jar ]; then
-	wget https://github.com/pinpoint-apm/pinpoint/releases/download/v${PINPOINT_VERSION}/pinpoint-collector-starter-${PINPOINT_VERSION}-exec.jar
+  if [ ! -f pinpoint-collector-starter-${PINPOINT_VERSION}-exec.jar ]; then
+    wget https://github.com/pinpoint-apm/pinpoint/releases/download/v${PINPOINT_VERSION}/pinpoint-collector-starter-${PINPOINT_VERSION}-exec.jar
   fi
 
-   RATE_LIMIT=100000
-   REFILL=20000
+  RATE_LIMIT=100000
+  REFILL=20000
 
-   java --add-opens=java.base/java.nio=ALL-UNNAMED -Dpinpoint.zookeeper.address=localhost \
+  java --add-opens=java.base/java.nio=ALL-UNNAMED -Dpinpoint.zookeeper.address=localhost \
     -Dcollector.receiver.grpc.stat.stream.flow-control.rate-limit.capacity=$RATE_LIMIT \
     -Dcollector.receiver.grpc.stat.stream.flow-control.rate-limit.refill-greedy=$REFILL \
     -Dcollector.receiver.grpc.span.stream.flow-control.rate-limit.capacity=$RATE_LIMIT \
@@ -199,43 +199,44 @@ function startCollectorAndWeb() {
   waitForStartup ${BASE_DIR}/logs/collector.log "Started PinpointCollectorStarter in"
 
   if [ ! -f pinpoint-web-starter-${PINPOINT_VERSION}-exec.jar ]; then
-    wget  https://github.com/pinpoint-apm/pinpoint/releases/download/v${PINPOINT_VERSION}/pinpoint-web-starter-${PINPOINT_VERSION}-exec.jar
+    wget https://github.com/pinpoint-apm/pinpoint/releases/download/v${PINPOINT_VERSION}/pinpoint-web-starter-${PINPOINT_VERSION}-exec.jar
   fi
 
-   java --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED -Dpinpoint.zookeeper.address=localhost -Dpinpoint.modules.realtime.enabled=false -jar pinpoint-web-starter-${PINPOINT_VERSION}-exec.jar &> ${BASE_DIR}/logs/web-starter.log &
-    waitForStartup ${BASE_DIR}/logs/web-starter.log "Started PinpointWebStarter in"
+  java --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED -Dpinpoint.zookeeper.address=localhost -Dpinpoint.modules.realtime.enabled=false -jar pinpoint-web-starter-${PINPOINT_VERSION}-exec.jar &> ${BASE_DIR}/logs/web-starter.log &
+  waitForStartup ${BASE_DIR}/logs/web-starter.log "Started PinpointWebStarter in"
 
-   cd $BASE_DIR
+  cd $BASE_DIR
 }
 
 function stopCollectorAndWeb() {
-   kill -9 $(pgrep -f pinpoint-web-starter-)
-   kill -9 $(pgrep -f pinpoint-collector-starter-)
+  kill -9 $(pgrep -f pinpoint-web-starter-)
+  kill -9 $(pgrep -f pinpoint-collector-starter-)
 }
 
 function cleanup {
-    sync
-    sleep "${SLEEP_TIME}"
+  sync
+  sleep "${SLEEP_TIME}"
 }
 
 ## Execute Benchmark
 function executeBenchmark() {
-   for index in $MOOBENCH_CONFIGURATIONS; do
-      case $index in
-         0) runNoInstrumentation 0 ;;
-         1) runPinpointBasic 1 "$JAVA_ARGS_PINTPOINT_DISABLED" ;;
-         2) runPinpointBasic 2 "$JAVA_ARGS_PINTPOINT_NO_MEASUREMENT" ;;
-         3) runPinpointBasic 3 "$JAVA_ARGS_PINTPOINT_BASIC" ;;
-         4) runPinpointBasic 4 "$JAVA_ARGS_PINTPOINT_SAMPLING" ;;
+  for index in $MOOBENCH_CONFIGURATIONS; do
+    case $index in
+    0) runNoInstrumentation 0 ;;
+    1) runPinpointBasic 1 "$JAVA_ARGS_PINTPOINT_DISABLED" ;;
+    2) runPinpointBasic 2 "$JAVA_ARGS_PINTPOINT_NO_MEASUREMENT" ;;
+    3) runPinpointBasic 3 "$JAVA_ARGS_PINTPOINT_BASIC" ;;
+    4) runPinpointBasic 4 "$JAVA_ARGS_PINTPOINT_SAMPLING" ;;
     esac
 
-      cleanup
+    cleanup
   done
 }
 
 # experiment setups
 
 function runNoInstrumentation {
+
     # No instrumentation
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_NOINSTR}"
@@ -244,6 +245,7 @@ function runNoInstrumentation {
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
@@ -279,32 +281,33 @@ function stopPinpointServers {
 }
 
 function setPinpointConfig {
-   sed -i 's/DEBUG/INFO/g' pinpoint/pinpoint-agent-${PINPOINT_VERSION}/log4j2-agent.xml
+  sed -i 's/DEBUG/INFO/g' pinpoint/pinpoint-agent-${PINPOINT_VERSION}/log4j2-agent.xml
 
-   CONFIGFILE=pinpoint/pinpoint-agent-${PINPOINT_VERSION}/profiles/release/pinpoint.config
-   sed -i '/profiler.entrypoint/a profiler.transport.grpc.span.sender.executor.queue.size=100000' $CONFIGFILE
-   sed -i '/profiler.entrypoint/a profiler.pinpoint.base-package=moobench.application' $CONFIGFILE
-   sed -i 's|^profiler.entrypoint=.*|profiler.entrypoint=moobench.application.MonitoredClassSimple.monitoredMethod|' $CONFIGFILE
-   sed -i 's|^profiler.include=.*|profiler.include=moobench.application*|' $CONFIGFILE
-   sed -i 's|^profiler.sampling.counting.sampling-rate=.*|profiler.sampling.counting.sampling-rate=1|' $CONFIGFILE
+  CONFIGFILE=pinpoint/pinpoint-agent-${PINPOINT_VERSION}/profiles/release/pinpoint.config
+  sed -i '/profiler.entrypoint/a profiler.transport.grpc.span.sender.executor.queue.size=100000' $CONFIGFILE
+  sed -i '/profiler.entrypoint/a profiler.pinpoint.base-package=moobench.application' $CONFIGFILE
+  sed -i 's|^profiler.entrypoint=.*|profiler.entrypoint=moobench.application.MonitoredClassSimple.monitoredMethod|' $CONFIGFILE
+  sed -i 's|^profiler.include=.*|profiler.include=moobench.application*|' $CONFIGFILE
+  sed -i 's|^profiler.sampling.counting.sampling-rate=.*|profiler.sampling.counting.sampling-rate=1|' $CONFIGFILE
 
-   sed -i 's|^profiler.statdatasender.write.queue.size=.*|profiler.statdatasender.write.queue.size=51200|' $CONFIGFILE
+  sed -i 's|^profiler.statdatasender.write.queue.size=.*|profiler.statdatasender.write.queue.size=51200|' $CONFIGFILE
 
 }
 
 function runPinpointBasic {
-   k=$1
-   export SU_T_JAVA_OPTS=$2
-   info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
-   echo "Running with $SU_T_JAVA_OPTS"
-   setPinpointConfig
-   startPinpointServers
+  k=$1
+  export SU_T_JAVA_OPTS=$2
+  info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
+  echo "Running with $SU_T_JAVA_OPTS"
+  setPinpointConfig
+  startPinpointServers
 
    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
         --total-calls "${TOTAL_NUM_OF_CALLS}" \
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
         --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
         ${MORE_PARAMS}
    stopPinpointServers
 }

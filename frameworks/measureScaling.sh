@@ -60,8 +60,8 @@ function runDepthScaling {
 }
 
 if [ -z "$JAVA_HOME" ]; then
-    echo "Pinpoint dependencies need JAVA_HOME to be set; please set it before starting all benchmarks"
-    exit 1
+  echo "Pinpoint dependencies need JAVA_HOME to be set; please set it before starting all benchmarks"
+  exit 1
 fi
 
 # configure base dir
@@ -91,10 +91,10 @@ if [[ -n "$RECURSION_DEPTH" && "$MODE" == "DEPTH" ]]; then
 fi
 
 case "$1" in
- ALL)
+ALL)
   runAll $MODE
   ;;
- *)
+*)
   benchmark=$1
   if [ "$MODE" = "DEPTH" ]; then
     runDepthScaling "$benchmark"

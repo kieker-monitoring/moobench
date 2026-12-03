@@ -6,8 +6,8 @@
 
 # ensure the script is sourced
 if [ "${BASH_SOURCE[0]}" -ef "$0" ]; then
-    echo "Hey, you should source this script, not execute it!"
-    exit 1
+  echo "Hey, you should source this script, not execute it!"
+  exit 1
 fi
 
 #
@@ -19,16 +19,19 @@ function getSum {
 }
 
 function getDefaultConfiguration {
-    case "$1" in
-        "Kieker-java")        echo "5"; exit ;; 
-        "OpenTelemetry-java") echo "4" ;;
-        "inspectIT-java")     echo "3" ;;
-        "pinpoint-java")      echo "4" ;;
-        "elasticapm-java")    echo "3" ;;
-        "Scouter-java")       echo "2" ;;
-        "Skywalking-java")    echo "2" ;;
-        *)                    echo "-1" ;;
-    esac
+  case "$1" in
+  "Kieker-java")
+    echo "5"
+    exit
+    ;;
+  "OpenTelemetry-java") echo "4" ;;
+  "inspectIT-java") echo "3" ;;
+  "pinpoint-java") echo "4" ;;
+  "elasticapm-java") echo "3" ;;
+  "Scouter-java") echo "2" ;;
+  "Skywalking-java") echo "2" ;;
+  *) echo "-1" ;;
+  esac
 }
 
 ## Clean up raw results
@@ -55,13 +58,23 @@ function createRLabels() {
 
 ## Generate Results file
 function runStatistics() {
-   if [ "${TOTAL_NUM_OF_CALLS}" == 1 ]; then
-      export SKIP=0
+  if [ "${TOTAL_NUM_OF_CALLS}" == 1 ]; then
+    export SKIP=0
   else
-      export SKIP=${TOTAL_NUM_OF_CALLS}/2
+    export SKIP=${TOTAL_NUM_OF_CALLS}/2
   fi
-   INDICES=$(echo $MOOBENCH_CONFIGURATIONS | tr " " ",")
-   echo "Indices: $INDICES"
+  INDICES=$(echo $MOOBENCH_CONFIGURATIONS | tr " " ",")
+  echo "Indices: $INDICES"
+  if [ "${DROP_OUTLIERS,,}" == "true" ]; then
+    R_DROP_OUTLIERS=TRUE
+  else
+    R_DROP_OUTLIERS=FALSE
+  fi
+  if [ "${REPORT_METHOD_TIME,,}" == "true" ]; then
+    R_REPORT_METHOD_TIME=TRUE
+  else
+    R_REPORT_METHOD_TIME=FALSE
+  fi
   R --vanilla --silent << EOF
 results_fn="${RAWFN}"
 out_yaml_fn="${RESULTS_DIR}/results.yaml"
@@ -72,19 +85,59 @@ configs.framework_name="${FRAMEWORK_NAME}"
 configs.indices=c($INDICES)
 results.count=${TOTAL_NUM_OF_CALLS}
 results.skip=${SKIP}
+configs.drop_outliers=${R_DROP_OUTLIERS}
+configs.time_unit=${TIME_UNIT:-1000}
+configs.report_method_time=${R_REPORT_METHOD_TIME}
 source("${RSCRIPT_PATH}")
 EOF
 }
 
+## Generate Energy Results file
+function runEnergyStatistics() {
+  ENERGY_FILE="${RAWFN}-energy.csv"
+  if [ ! -s "${ENERGY_FILE}" ]; then
+    return
+  fi
+  ENERGY_INDICES=$(echo $MOOBENCH_CONFIGURATIONS | tr " " ",")
+  RAPL_MAX_RANGE=$(cat /sys/class/powercap/intel-rapl:0/max_energy_range_uj 2> /dev/null || echo 0)
+  R --vanilla --silent << EOF
+energy_fn="${ENERGY_FILE}"
+out_report_fn="${RESULTS_DIR}/energy-report.txt"
+out_csv_fn="${RESULTS_DIR}/energy-summary.csv"
+configs.labels=c($LABELS)
+configs.indices=c($ENERGY_INDICES)
+configs.framework_name="${FRAMEWORK_NAME}"
+configs.threads=${THREADS}
+configs.recursion=${RECURSION_DEPTH}
+configs.rapl_max_range=${RAPL_MAX_RANGE}
+results.count=${TOTAL_NUM_OF_CALLS}
+source("${ENERGY_RSCRIPT_PATH}")
+EOF
+}
+
+## Energy parameters for the benchmark call
+function energyParams() {
+  if [ "${ENERGY,,}" == "true" ]; then
+    echo "--Energy --energy-output ${RAWFN}-energy.csv"
+  fi
+}
+
+# Directory for downloaded data sinks (Zipkin, Jaeger), shared by all frameworks;
+# a sink is only downloaded if it is not present there yet.
+MISC_DIR="$(
+            cd "$(dirname "${BASH_SOURCE[0]}")"
+                                                 pwd
+)/tools/misc"
+
 function startZipkin {
-  if [ ! -d "${BASE_DIR}/zipkin" ] || [ ! -f "${BASE_DIR}/zipkin/zipkin.jar" ]; then
-    mkdir -p "${BASE_DIR}/zipkin"
-    cd "${BASE_DIR}/zipkin"
+  if [ ! -f "${MISC_DIR}/zipkin/zipkin.jar" ]; then
+    mkdir -p "${MISC_DIR}/zipkin"
+    cd "${MISC_DIR}/zipkin"
     curl -sSL https://zipkin.io/quickstart.sh | bash -s
   else
-    cd "${BASE_DIR}/zipkin"
+    cd "${MISC_DIR}/zipkin"
   fi
-  java -Xmx6g -jar "${BASE_DIR}/zipkin/zipkin.jar" &> "${BASE_DIR}/zipkin/zipkin.txt" &
+  java -Xmx6g -jar "${MISC_DIR}/zipkin/zipkin.jar" &> "${MISC_DIR}/zipkin/zipkin.txt" &
   pid=$!
   sleep 5
   cd "${BASE_DIR}"
@@ -109,6 +162,37 @@ function stopBackgroundProcess {
   kill $pid
 }
 
+# Jaeger v2 (single binary, in-memory storage) as OTLP sink; no docker needed.
+JAEGER_VERSION=${JAEGER_VERSION:-2.22.0}
+
+function getJaeger {
+  local jaegerDir="${MISC_DIR}/jaeger-${JAEGER_VERSION}-linux-amd64"
+  if [ ! -x "${jaegerDir}/jaeger" ]; then
+    local archive="jaeger-${JAEGER_VERSION}-linux-amd64"
+    local url="https://github.com/jaegertracing/jaeger/releases/download/v${JAEGER_VERSION}"
+    mkdir -p "${MISC_DIR}"
+    cd "${MISC_DIR}"
+    curl -sSfLO "${url}/${archive}.tar.gz"
+    curl -sSfLO "${url}/${archive}.sha256sum.txt"
+    tar -xzf "${archive}.tar.gz"
+    if ! sha256sum -c "${archive}.sha256sum.txt"; then
+      error "Checksum of jaeger binary does not match"
+      exit 1
+    fi
+
+    rm -f "${archive}.tar.gz" "${archive}.sha256sum.txt" "${jaegerDir}/example-hotrod"
+    cd "${BASE_DIR}"
+  fi
+}
+
+# Starts Jaeger, which receives OTLP on ports 4317 (gRPC) and 4318 (HTTP)
+function startJaegerOtlp {
+  getJaeger
+  "${MISC_DIR}/jaeger-${JAEGER_VERSION}-linux-amd64/jaeger" &> "${RESULTS_DIR}/jaeger-${i}.log" &
+  pid=$!
+  sleep 5
+}
+
 function writeConfiguration() {
   uname -a > "${RESULTS_DIR}/configuration.txt"
   "${JAVA_BIN}" ${JAVA_ARGS} -version 2>> "${RESULTS_DIR}/configuration.txt"
@@ -123,6 +207,9 @@ TOTAL_NUM_OF_CALLS=${TOTAL_NUM_OF_CALLS}
 METHOD_TIME=${METHOD_TIME}
 THREADS=${THREADS}
 RECURSION_DEPTH=${RECURSION_DEPTH}
+DROP_OUTLIERS=${DROP_OUTLIERS}
+TIME_UNIT=${TIME_UNIT}
+REPORT_METHOD_TIME=${REPORT_METHOD_TIME}
 EOF
   sync
 }
@@ -157,14 +244,14 @@ function waitForDockerStartup {
   echo "Waiting for container $containerName to print log $textToWaitFor"
   attempt=0
   while [ $attempt -le 150 ]; do
-     attempt=$(($attempt + 1))
-     echo "Waiting for container $containerName to print log $textToWaitFor (attempt: $attempt)..."
-     result=$(docker logs $containerName 2>&1)
-     if grep -q "$textToWaitFor" <<< $result; then
-       echo "$containerName contains $textToWaitFor!"
-       break
+    attempt=$(($attempt + 1))
+    echo "Waiting for container $containerName to print log $textToWaitFor (attempt: $attempt)..."
+    result=$(docker logs $containerName 2>&1)
+    if grep -q "$textToWaitFor" <<< $result; then
+      echo "$containerName contains $textToWaitFor!"
+      break
     fi
-     sleep 5
+    sleep 5
   done
 
   result=$(docker logs $containerName 2>&1)
@@ -191,11 +278,25 @@ function getStatisticsOfMeasurementFile {
 
 function printIntermediaryResults {
    loop="$1"
+   ENERGY_FILE="${RAWFN}-energy.csv"
    for index in $MOOBENCH_CONFIGURATIONS; do
       RESULT_FILE="${RAWFN}-${loop}-${RECURSION_DEPTH}-${index}.csv"
       checkFile result "${RESULT_FILE}"
       info_n "Intermediary results "${TITLE[$index]}" (in ns) "
-      getStatisticsOfMeasurementFile ${RESULT_FILE}
+      STATS=$(getStatisticsOfMeasurementFile ${RESULT_FILE}) || {
+         echo "${STATS}"
+         exit 1
+    }
+
+      ENERGY_TEXT=""
+      if [ -s "${ENERGY_FILE}" ]; then
+         RESULT_NAME=$(basename "${RESULT_FILE}")
+         ENERGY_UJ=$(awk -F';' -v name="${RESULT_NAME}" '$1 == name {printf "%.0f\n", $3 - $2}' "${ENERGY_FILE}" | tail -n 1)
+         if [ -n "${ENERGY_UJ}" ]; then
+            ENERGY_TEXT=" Energy: ${ENERGY_UJ} µJ"
+      fi
+    fi
+      echo "${STATS}${ENERGY_TEXT}"
   done
 }
 
@@ -223,15 +324,16 @@ function executeAllLoops {
   info "----------------------------------"
 
   for ((i = 1; i <= ${NUM_OF_LOOPS}; i += 1)); do
-     info "## Starting iteration ${i}/${NUM_OF_LOOPS}"
+    info "## Starting iteration ${i}/${NUM_OF_LOOPS}"
 
-     executeBenchmark
-     printIntermediaryResults "${i}"
+    executeBenchmark
+    printIntermediaryResults "${i}"
   done
 
   # Create R labels
   LABELS=$(createRLabels)
   runStatistics
+  runEnergyStatistics
 
   cleanupResults
 
@@ -357,4 +459,7 @@ function showParameter() {
   info "TOTAL_NUM_OF_CALLS ${TOTAL_NUM_OF_CALLS}"
   info "METHOD_TIME ${METHOD_TIME}"
   info "DEBUG ${DEBUG}"
+  info "DROP_OUTLIERS ${DROP_OUTLIERS}"
+  info "TIME_UNIT ${TIME_UNIT}"
+  info "REPORT_METHOD_TIME ${REPORT_METHOD_TIME}"
 }

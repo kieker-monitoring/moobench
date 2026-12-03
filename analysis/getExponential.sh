@@ -18,21 +18,21 @@ function getFileAverages {
     unzip $folder/results-$size.zip
     variants=$(ls $folder | grep raw | awk -F'[-.]' '{print $4}' | sort | uniq)
     for variant in $variants; do
-          for file in $(ls $1/raw-*-$variant.csv); do
-                  fileSize=$(cat $file | wc -l)
-                  afterWarmup=$(($fileSize / 2))
-                  average=$(tail -n $afterWarmup $file | awk -F';' '{print $2}' | getSum | awk '{print $2}')
-                  echo $variant";"$size";"$average
+      for file in $(ls $1/raw-*-$variant.csv); do
+        fileSize=$(cat $file | wc -l)
+        afterWarmup=$(($fileSize / 2))
+        average=$(tail -n $afterWarmup $file | awk -F';' '{print $2}' | getSum | awk '{print $2}')
+        echo $variant";"$size";"$average
       done
     done >> $resultsfolder/duration_$framework.csv
 
     for variant in $variants; do
-          for file in $(ls $1/raw-*-$variant.csv); do
-            minMax=$(awk -F';' '{print $3}' $file | getMinMax)
-            min=$(echo $minMax | awk '{print $2/1000000}') # RAM in MB
-            max=$(echo $minMax | awk '{print $4/1000000}')
-            gcs=$(cat $file | awk -F';' '{sum+=$4} END {print sum}')
-            echo $variant";"$size";"$min";"$max";"$gcs
+      for file in $(ls $1/raw-*-$variant.csv); do
+        minMax=$(awk -F';' '{print $3}' $file | getMinMax)
+        min=$(echo $minMax | awk '{print $2/1000000}') # RAM in MB
+        max=$(echo $minMax | awk '{print $4/1000000}')
+        gcs=$(cat $file | awk -F';' '{sum+=$4} END {print sum}')
+        echo $variant";"$size";"$min";"$max";"$gcs
       done
     done >> $resultsfolder/ram_$framework.csv
 
@@ -108,7 +108,7 @@ function getFrameworkEvolutionFolder {
 
   if [ ! -f $resultsfolder/duration_$framework.csv ] || [ ! -f $resultsfolder/ram_$framework.csv ]; then
     cd $folder
-      pwd
+    pwd
     echo "" > $resultsfolder/duration_$framework.csv
     getFileAverages $1 $resultsfolder
   fi
@@ -134,18 +134,18 @@ function getFrameworkEvolutionFile {
 }
 
 if [ "$#" -lt 1 ]; then
-	echo "ERROR: Please pass the folder where exp-results-Kieker, exp-results-OpenTelemetry and exp-results-inspectIT are"
-	exit 1
+  echo "ERROR: Please pass the folder where exp-results-Kieker, exp-results-OpenTelemetry and exp-results-inspectIT are"
+  exit 1
 fi
 
 if [ ! -d $1 ]; then
-	echo "ERROR: $1 should be a folder, but is not."
-	exit 1
+  echo "ERROR: $1 should be a folder, but is not."
+  exit 1
 fi
 
 if [[ "$1" != /* ]]; then
-	echo "ERROR: Absolute path is required (PRs fixing the code for relative paths will be accepted)"
-	return 1
+  echo "ERROR: Absolute path is required (PRs fixing the code for relative paths will be accepted)"
+  return 1
 fi
 
 start=$(pwd)

@@ -6,20 +6,23 @@
 # Usage: benchmark.sh
 
 # configure base dir
-BASE_DIR=$(cd "$(dirname "$0")"; pwd)
+BASE_DIR=$(
+           cd "$(dirname "$0")"
+                                 pwd
+)
 MAIN_DIR="${BASE_DIR}/../.."
 
 if [ -z "$JAVA_HOME" ]; then
-    echo "Pinpoint dependencies need JAVA_HOME to be set; please set it to start the benchmark"
-    exit 1
+  echo "Pinpoint dependencies need JAVA_HOME to be set; please set it to start the benchmark"
+  exit 1
 fi
 
 JAVA_MAJOR_VERSION=$(java -version 2>&1 | sed -n ';s/.* version "\(.*\)\.\(.*\)\..*".*/\1/p;')
 
 if [ "$JAVA_MAJOR_VERSION" -eq 25 ]; then
-    echo "[WARN] Pinpoint currently does not support Java 25; skipping measurement"
-    echo "[WARN] Potential fix: Start pinpoint-collector and pinpoint-web-starter with different JDK than SuT"
-    exit 0
+  echo "[WARN] Pinpoint currently does not support Java 25; skipping measurement"
+  echo "[WARN] Potential fix: Start pinpoint-collector and pinpoint-web-starter with different JDK than SuT"
+  exit 0
 fi
 
 #
@@ -90,17 +93,18 @@ info "----------------------------------"
 
 ## Execute Benchmark
 for ((i = 1; i <= ${NUM_OF_LOOPS}; i += 1)); do
-    k=0
-    info "## Starting iteration ${i}/${NUM_OF_LOOPS}"
-    echo "## Starting iteration ${i}/${NUM_OF_LOOPS}" >> "${BASE_DIR}/OpenTelemetry.log"
+  k=0
+  info "## Starting iteration ${i}/${NUM_OF_LOOPS}"
+  echo "## Starting iteration ${i}/${NUM_OF_LOOPS}" >> "${BASE_DIR}/OpenTelemetry.log"
 
-    executeBenchmark
-    printIntermediaryResults "${i}"
+  executeBenchmark
+  printIntermediaryResults "${i}"
 done
 
 # Create R labels
 LABELS=$(createRLabels)
 runStatistics
+runEnergyStatistics
 
 cleanupResults
 
