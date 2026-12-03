@@ -80,7 +80,6 @@ DEBUG.txt
 
 # Do not store Kieker-c stuff
 frameworks/Kieker-c/config.ini
-frameworks/Kieker-c/config.rc
 frameworks/Kieker-c/data/**
 frameworks/Kieker-c/kieker-lang-pack-c/
 frameworks/Kieker-c/monitoring.ini

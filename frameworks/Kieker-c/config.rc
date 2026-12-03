@@ -19,3 +19,4 @@ MONITORING_LIB_DIR="${KIEKER_4_C_DIR}/monitoring"
 
 MOOBENCH_BIN_C_NOINSTR="${SUT_C_DIR}/benchmark"
 MOOBENCH_BIN_C_INSTR="${SUT_C_DIR}/benchmark-instr"
+MOOBENCH_BIN_C_INSTR_OP="${SUT_C_DIR}/benchmark-instr-op"
