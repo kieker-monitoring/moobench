@@ -169,7 +169,7 @@ function executeBenchmarkBody() {
      debug "receiver ${RECEIVER[$config]}"
      started="false"
      count=0
-     OLD_PID=`ps auxw | grep reciever | grep java | cut -d' ' -f2`
+     OLD_PID=`ps auxw | grep receiver | grep java | cut -d' ' -f2`
      if [ "${OLD_PID}" != "" ] ; then
        kill -term "${OLD_PID}"
      fi
