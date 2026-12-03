@@ -51,12 +51,12 @@ function instrumentBenchmark() {
   # instrumentation
   info "C benchmark intrumented ${MOOBENCH_BIN_C_INSTR}"
   gcc monitored_application.c -c -finstrument-functions
-  gcc benchmark.o monitored_application.o -o benchmark -l glib-2.0 -g -l kieker -L "${MONITORING_LIB_DIR}/lib/" -o "${MOOBENCH_BIN_C_INSTR}" -finstrument-functions -finstrument-functions-exclude-file-list=benchmark.c
+  gcc benchmark.o monitored_application.o -o benchmark -l glib-2.0 -g -l kieker -L "${MONITORING_LIB_DIR}/lib/" -Wl,-rpath,"${MONITORING_LIB_DIR}/lib" -o "${MOOBENCH_BIN_C_INSTR}" -finstrument-functions -finstrument-functions-exclude-file-list=benchmark.c
 
   # instrumentation with optimization
   info "C benchmark instrumented and optimized ${MOOBENCH_BIN_C_INSTR_OP}"
   gcc monitored_application.c -c -finstrument-functions
-  gcc benchmark.o monitored_application.o -o benchmark -l glib-2.0 -g -l kieker -L "${MONITORING_LIB_DIR}/lib/" -o "${MOOBENCH_BIN_C_INSTR_OP}" -O3 -finstrument-functions -finstrument-functions-exclude-file-list=benchmark.c
+  gcc benchmark.o monitored_application.o -o benchmark -l glib-2.0 -g -l kieker -L "${MONITORING_LIB_DIR}/lib/" -Wl,-rpath,"${MONITORING_LIB_DIR}/lib" -o "${MOOBENCH_BIN_C_INSTR_OP}" -O3 -finstrument-functions -finstrument-functions-exclude-file-list=benchmark.c
   cd "${dir}"
 }
 
