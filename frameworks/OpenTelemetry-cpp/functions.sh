@@ -19,7 +19,7 @@ function getOpenTelemetryCpp {
 	rm -rf "${OTEL_CPP_DIR}"
 	{
 		git clone --depth 1 --branch "v${OTEL_CPP_VERSION}" "${OTEL_CPP_REPO_URL}" "${OTEL_CPP_DIR}/src" \
-			&& "${GIT_BIN}" -C "${OTEL_CPP_DIR}/src" submodule update --init --depth 1 third_party/opentelemetry-proto \
+			&& git -C "${OTEL_CPP_DIR}/src" submodule update --init --depth 1 third_party/opentelemetry-proto \
 			&& "${CMAKE_BIN}" -S "${OTEL_CPP_DIR}/src" -B "${OTEL_CPP_DIR}/build" \
 				-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
 				-DCMAKE_INSTALL_PREFIX="${OTEL_CPP_INSTALL_DIR}" \
