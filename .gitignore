@@ -36,6 +36,7 @@ frameworks/Kieker-java/kieker-agent.jar
 frameworks/bpftrace-java/monitor_binary
 frameworks/bpftrace-java/monitor.skel.h
 frameworks/bpftrace-java/kieker.bin
+tools/misc/
 
 # Do not store measurement results
 frameworks/OpenTelemetry-java/raw*
