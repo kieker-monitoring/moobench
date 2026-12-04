@@ -28,6 +28,7 @@
 #include "opentelemetry/exporters/otlp/otlp_http_exporter_options.h"
 #include "opentelemetry/exporters/zipkin/zipkin_exporter_factory.h"
 #include "opentelemetry/exporters/zipkin/zipkin_exporter_options.h"
+#include "opentelemetry/sdk/common/global_log_handler.h"
 #include "opentelemetry/sdk/resource/resource.h"
 #include "opentelemetry/sdk/trace/batch_span_processor_factory.h"
 #include "opentelemetry/sdk/trace/batch_span_processor_options.h"
@@ -43,6 +44,7 @@
 namespace nostd = opentelemetry::nostd;
 namespace sdktrace = opentelemetry::sdk::trace;
 namespace trace = opentelemetry::trace;
+namespace internal_log = opentelemetry::sdk::common::internal_log;
 
 #define NO_INSTRUMENT __attribute__((no_instrument_function))
 
@@ -89,6 +91,7 @@ NO_INSTRUMENT void shutdownOpenTelemetry() {
 }
 
 NO_INSTRUMENT __attribute__((constructor)) void initOpenTelemetry() {
+  internal_log::GlobalLogHandler::SetLogLevel(internal_log::LogLevel::Error);
   const std::string exporter = env("OTEL_TRACES_EXPORTER", "none");
   std::vector<std::unique_ptr<sdktrace::SpanProcessor>> processors;
   if (exporter == "zipkin") {
