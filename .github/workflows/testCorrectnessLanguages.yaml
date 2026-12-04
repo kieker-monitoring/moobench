@@ -1,0 +1,60 @@
+---
+name: Correctness check of non-Java languages (run bats tests)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: 0 */8 * * *
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os:
+          - ubuntu-26.04
+        framework:
+          - OpenTelemetry-PHP
+          - OpenTelemetry-cpp
+      fail-fast: false
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.framework }} OS ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true # necessary for bats
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.4.2'
+      # Java is needed for Zipkin
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: 21
+          distribution: 'temurin'
+
+      - name: Set up PHP with OpenTelemetry extension
+        if: matrix.framework == 'OpenTelemetry-PHP'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: opentelemetry, protobuf, opcache
+          tools: composer
+      - name: Install C/C++ build dependencies
+        if: matrix.framework == 'OpenTelemetry-cpp'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc g++ cmake git pkg-config libglib2.0-dev \
+            libcurl4-openssl-dev nlohmann-json3-dev libprotobuf-dev protobuf-compiler
+      - name: Cache OpenTelemetry C++ SDK
+        if: matrix.framework == 'OpenTelemetry-cpp'
+        uses: actions/cache@v4
+        with:
+          path: frameworks/OpenTelemetry-cpp/OpenTelemetry-config/opentelemetry-cpp-*/install
+          key: opentelemetry-cpp-${{ matrix.os }}-${{ hashFiles('frameworks/OpenTelemetry-cpp/config.rc', 'frameworks/OpenTelemetry-cpp/functions.sh') }}
+
+      - name: ${{ matrix.framework }} correctness check
+        run: |
+          cd frameworks/${{ matrix.framework }}/tests
+          ../../../test/bats/bin/bats --print-output-on-failure *.sh
