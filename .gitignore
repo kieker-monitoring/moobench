@@ -93,6 +93,9 @@ tools/SuT-c/config.ini
 tools/SuT-c/logging.data
 tools/SuT-c/monitored_application.o
 
+# Do not store OpenTelemetry-cpp stuff
+frameworks/OpenTelemetry-cpp/results-OpenTelemetry-cpp/
+
 # Do not store Kieker-python stuff
 tools/SuT-python/record-map.log
 

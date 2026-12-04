@@ -1,0 +1,26 @@
+# OpenTelemetry-c configuration
+
+source ${MAIN_DIR}/config.rc
+
+# The unmodified C SuT (tools/SuT-c) is compiled here twice: plain (baseline)
+# and with -finstrument-functions, linked against the hooks in
+# OpenTelemetry-config/hooks.cc that create spans with the OpenTelemetry C++ SDK
+SUT_C_DIR="${MAIN_DIR}/tools/SuT-c"
+OTEL_C_DIR="${BASE_DIR}/OpenTelemetry-config"
+OTEL_C_HOOKS="${OTEL_C_DIR}/hooks.cc"
+
+# OpenTelemetry has no C SDK; the C++ SDK is built from source (once), since
+# the distribution packages lack the Zipkin exporter
+OTEL_CPP_VERSION=${OTEL_CPP_VERSION:-1.23.0}
+OTEL_CPP_REPO_URL="https://github.com/open-telemetry/opentelemetry-cpp.git"
+OTEL_CPP_DIR="${OTEL_C_DIR}/opentelemetry-cpp-${OTEL_CPP_VERSION}"
+OTEL_CPP_INSTALL_DIR="${OTEL_CPP_DIR}/install"
+
+BUILD_DIR="${BASE_DIR}/build"
+SUT_C_BIN="${BUILD_DIR}/sut-c"
+OTEL_C_BIN="${BUILD_DIR}/sut-c-opentelemetry"
+CONFIG_INI="${BASE_DIR}/config.ini"
+
+CC_BIN=$(command -v gcc)
+CXX_BIN=$(command -v g++)
+CMAKE_BIN=$(command -v cmake)
