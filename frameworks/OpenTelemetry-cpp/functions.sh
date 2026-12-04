@@ -15,7 +15,6 @@ function getOpenTelemetryCpp {
 	fi
 	info "Building OpenTelemetry C++ ${OTEL_CPP_VERSION} (once)"
 	checkExecutable cmake "${CMAKE_BIN}"
-	checkExecutable git "${GIT_BIN}"
 	local log="${RESULTS_DIR}/build-opentelemetry-cpp.txt"
 	rm -rf "${OTEL_CPP_DIR}"
 	{

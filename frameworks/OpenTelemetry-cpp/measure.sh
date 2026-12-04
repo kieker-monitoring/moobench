@@ -44,7 +44,6 @@ checkFile R-script "${RSCRIPT_PATH}"
 
 showParameter
 
-# compiler and OpenTelemetry C++ versions
 {
 	"${CC_BIN}" --version | head -1
 	echo "OpenTelemetry C++ ${OTEL_CPP_VERSION}"
