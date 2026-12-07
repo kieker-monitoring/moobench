@@ -314,7 +314,8 @@ function printIntermediaryResults {
       ENERGY_TEXT=""
       if [ -s "${ENERGY_FILE}" ]; then
          RESULT_NAME=$(basename "${RESULT_FILE}")
-         ENERGY_UJ=$(awk -F';' -v name="${RESULT_NAME}" '$1 == name {printf "%.0f\n", $3 - $2}' "${ENERGY_FILE}" | tail -n 1)
+         RAPL_MAX=$(cat /sys/class/powercap/intel-rapl:0/max_energy_range_uj 2> /dev/null || echo 0)
+         ENERGY_UJ=$(awk -F';' -v name="${RESULT_NAME}" -v max="${RAPL_MAX}" '$1 == name {d = $3 - $2; if (d < 0) d += max; printf "%.0f\n", d}' "${ENERGY_FILE}" | tail -n 1)
          if [ -n "${ENERGY_UJ}" ]; then
             ENERGY_TEXT=" Energy: ${ENERGY_UJ} µJ"
       fi
