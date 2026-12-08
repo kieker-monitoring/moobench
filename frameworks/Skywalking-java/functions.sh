@@ -36,7 +36,8 @@ function startSkywalkingServer {
     apache/skywalking-banyandb:${BANYANDB_VERSION}-slim standalone
   sleep 10
   cd "${BASE_DIR}/apache-skywalking-apm-bin/bin"
-  ./oapService.sh &
+  # Redirect output and close fd 3
+  ./oapService.sh > ../logs/oap-stdout.log 2>&1 3>&- < /dev/null &
   SKYWALKING_PID=$!
   cd "${BASE_DIR}"
   sleep 2
@@ -52,16 +53,18 @@ function startSkywalkingServer {
   done
 }
 
-# Stops the APM server and then the banyandb container
+# Stops the APM server and then the banyandb container.
+# Safe to call multiple times (it is also called by the EXIT trap in measure.sh).
 function stopSkywalkingServer {
-  if [[ -n "$SKYWALKING_PID" ]]; then
-    kill "$SKYWALKING_PID"
-    wait "$SKYWALKING_PID" 2> /dev/null
+  if [[ -z "$SKYWALKING_PID" ]]; then
+    return
   fi
+  kill "$SKYWALKING_PID" 2> /dev/null
+  wait "$SKYWALKING_PID" 2> /dev/null
+  SKYWALKING_PID=""
   # Empty the logs to avoid interference with next run
   echo "" > "${BASE_DIR}/apache-skywalking-apm-bin/logs/skywalking-oap-server.log"
-  docker stop banyandb
-  docker rm banyandb
+  docker rm -f banyandb
   sleep 3
 }
 
