@@ -73,6 +73,10 @@ if OTEL_AVAILABLE and enable_otel:
         zipkin_endpoint = os.environ.get('OTEL_EXPORTER_ZIPKIN_ENDPOINT', "http://localhost:9411/api/v2/spans")
         zipkin_exporter = ZipkinExporter(endpoint=zipkin_endpoint)
         provider.add_span_processor(BatchSpanProcessor(zipkin_exporter))
+    elif exporter_type == 'otlp':
+        from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+        print("Initializing OTLP Exporter...")
+        provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
 
     trace.set_tracer_provider(provider)
     tracer = trace.get_tracer("moobench.benchmark")
@@ -107,7 +111,7 @@ for i in range(total_calls):
 
 output_file.close()
 
-if OTEL_AVAILABLE and os.environ.get('OTEL_TRACES_EXPORTER') == 'zipkin':
+if OTEL_AVAILABLE and os.environ.get('OTEL_TRACES_EXPORTER') in ('zipkin', 'otlp'):
     print("Flushing traces to Zipkin (waiting 5s)...")
     time.sleep(5)
 
