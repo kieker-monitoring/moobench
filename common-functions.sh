@@ -137,6 +137,7 @@ function startZipkin {
   else
     cd "${MISC_DIR}/zipkin"
   fi
+  checkPortsFree 9411
   java -Xmx6g -jar "${MISC_DIR}/zipkin/zipkin.jar" &> "${MISC_DIR}/zipkin/zipkin.txt" &
   pid=$!
   sleep 5
@@ -161,6 +162,20 @@ function startPrometheus {
 function stopBackgroundProcess {
   kill $pid
 }
+
+function isPortOpen {
+  true 2>/dev/null <"/dev/tcp/127.0.0.1/$1"
+}
+
+function checkPortsFree {
+  for port in "$@"; do
+    if isPortOpen "${port}"; then
+      error "Port ${port} should be free, but is not"
+      exit 1
+  fi
+  done
+}
+
 
 # Jaeger v2 (single binary, in-memory storage) as OTLP sink; no docker needed.
 JAEGER_VERSION=${JAEGER_VERSION:-2.22.0}
@@ -188,6 +203,7 @@ function getJaeger {
 # Starts Jaeger, which receives OTLP on ports 4317 (gRPC) and 4318 (HTTP)
 function startJaegerOtlp {
   getJaeger
+  checkPortsFree 4317 4318 9411 16686
   "${MISC_DIR}/jaeger-${JAEGER_VERSION}-linux-amd64/jaeger" &> "${RESULTS_DIR}/jaeger-${i}.log" &
   pid=$!
   sleep 5
