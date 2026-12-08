@@ -49,6 +49,8 @@ function startSkywalkingServer {
   done
   echo "banyandb healthy after ${elapsed} seconds"
 
+  # The APM zip has no logs directory, oapService.sh would create it but the redirect below needs it first
+  mkdir -p "${BASE_DIR}/apache-skywalking-apm-bin/logs"
   cd "${BASE_DIR}/apache-skywalking-apm-bin/bin"
   # Redirect output and close fd 3
   ./oapService.sh > ../logs/oap-stdout.log 2>&1 3>&- < /dev/null &
