@@ -1,4 +1,4 @@
 opentelemetry-distro
-opentelemetry-exporter-zipkin
+opentelemetry-exporter-zipkin-json
 opentelemetry-sdk
 opentelemetry-api
