@@ -16,6 +16,7 @@ jobs:
         framework:
           - OpenTelemetry-PHP
           - OpenTelemetry-cpp
+          - OpenTelemetry-go
       fail-fast: false
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.framework }} OS ${{ matrix.os }}
