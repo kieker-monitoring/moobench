@@ -21,7 +21,7 @@ jobs:
     name: ${{ matrix.framework }} OS ${{ matrix.os }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: true # necessary for bats
       - uses: r-lib/actions/setup-r@v2
