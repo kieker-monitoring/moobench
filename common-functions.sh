@@ -178,7 +178,7 @@ function checkPortsFree {
 
 
 # Jaeger v2 (single binary, in-memory storage) as OTLP sink; no docker needed.
-JAEGER_VERSION=${JAEGER_VERSION:-2.22.0}
+JAEGER_VERSION=${JAEGER_VERSION:-2.23.0}
 
 function getJaeger {
   local jaegerDir="${MISC_DIR}/jaeger-${JAEGER_VERSION}-linux-amd64"
