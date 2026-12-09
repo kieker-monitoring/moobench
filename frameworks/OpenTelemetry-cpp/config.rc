@@ -11,7 +11,7 @@ OTEL_C_HOOKS="${OTEL_C_DIR}/hooks.cc"
 
 # OpenTelemetry has no C SDK; the C++ SDK is built from source (once), since
 # the distribution packages lack the Zipkin exporter
-OTEL_CPP_VERSION=${OTEL_CPP_VERSION:-1.23.0}
+OTEL_CPP_VERSION=${OTEL_CPP_VERSION:-1.30.0}
 OTEL_CPP_REPO_URL="https://github.com/open-telemetry/opentelemetry-cpp.git"
 OTEL_CPP_DIR="${OTEL_C_DIR}/opentelemetry-cpp-${OTEL_CPP_VERSION}"
 OTEL_CPP_INSTALL_DIR="${OTEL_CPP_DIR}/install"
