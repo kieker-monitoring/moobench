@@ -11,17 +11,23 @@ function buildBinaries {
   local otelProject="${OTEL_CSHARP_DIR}/SuT-CSharp-OpenTelemetry.csproj"
   checkFile sut-csharp-project "${sutProject}"
   checkFile otel-csharp-project "${otelProject}"
-  "${DOTNET_BIN}" publish "${sutProject}" -c Release -o "${SUT_CSHARP_DIR}/build" &> "${RESULTS_DIR}/build-sut.txt" ||
-     {
+  "${DOTNET_BIN}" publish "${sutProject}" \
+     --disable-build-servers \
+    -c Release \
+    -o "${SUT_CSHARP_DIR}/build" &> "${RESULTS_DIR}/build-sut.txt" ||
+    {
        cat "${RESULTS_DIR}/build-sut.txt"
-                                           error "Building SuT-CSharp failed"
-                                                                               exit 1
+       error "Building SuT-CSharp failed"
+       exit 1
     }
-  "${DOTNET_BIN}" publish "${otelProject}" -c Release -o "${OTEL_CSHARP_DIR}/build" &> "${RESULTS_DIR}/build-otel.txt" ||
-     {
+  "${DOTNET_BIN}" publish "${otelProject}" \
+    -c Release \
+    --disable-build-servers \
+    -o "${OTEL_CSHARP_DIR}/build" &> "${RESULTS_DIR}/build-otel.txt" ||
+    {
        cat "${RESULTS_DIR}/build-otel.txt"
-                                            error "Building SuT-CSharp-OpenTelemetry failed"
-                                                                                              exit 1
+       error "Building SuT-CSharp-OpenTelemetry failed"
+       exit 1
     }
 }
 
