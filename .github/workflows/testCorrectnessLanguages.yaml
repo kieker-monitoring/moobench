@@ -14,9 +14,10 @@ jobs:
         os:
           - ubuntu-26.04
         framework:
-          - OpenTelemetry-PHP
           - OpenTelemetry-cpp
+          - OpenTelemetry-CSharp
           - OpenTelemetry-go
+          - OpenTelemetry-PHP
       fail-fast: false
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.framework }} OS ${{ matrix.os }}
