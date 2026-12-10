@@ -28,6 +28,9 @@ else
   exit 1
 fi
 
+# Always stop the Skywalking server and banyandb, also when the script fails
+trap stopSkywalkingServer EXIT
+
 if [ -z "$MOOBENCH_CONFIGURATIONS" ]; then
   MOOBENCH_CONFIGURATIONS="0 1 2 3"
   echo "Setting default configuration $MOOBENCH_CONFIGURATIONS"
