@@ -46,6 +46,7 @@ function runSuT {
     --method-time "${METHOD_TIME}" \
     --total-threads "${THREADS}" \
     --recursion-depth "${RECURSION_DEPTH}" \
+    $(energyParams) \
     &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 

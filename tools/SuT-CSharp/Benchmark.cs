@@ -25,6 +25,9 @@ public sealed class BenchmarkParameter
     public long MethodTime { get; private set; }
     public int TotalThreads { get; private set; } = 1;
     public int RecursionDepth { get; private set; } = 10;
+    public bool Energy { get; private set; }
+    public string EnergyOutput { get; private set; } = "";
+
 
     public static BenchmarkParameter Parse(string[] args)
     {
@@ -42,6 +45,9 @@ public sealed class BenchmarkParameter
                 case "--recursion-depth" or "-d": p.RecursionDepth = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                 case "--quickstart" or "-q": quickstart = true; break;
                 case "--application" or "-a": Next(); break; // compatibility with SuT-java, ignored
+                case "--Energy" or "-e": p.Energy = true; break;
+                case "--energy-output" or "-eo": p.EnergyOutput = Next(); break;
+
                 default: throw new ArgumentException($"Unknown argument {args[i]}");
             }
         }
@@ -82,6 +88,9 @@ public static class Benchmark
                 Name = "thread-" + index,
             };
         }
+        long energyStart = p.Energy ? EnergyReader.Read() : 0;
+        var totalTime = Stopwatch.StartNew();
+
         foreach (var thread in threads) thread.Start();
         foreach (var thread in threads) thread.Join();
 
@@ -102,6 +111,14 @@ public static class Benchmark
                 }
             }
         }
+        totalTime.Stop();
+        long energyEnd = p.Energy ? EnergyReader.Read() : 0;
+        
+        if (p.Energy)
+        {
+            EnergyReader.Write(p.EnergyOutput, Path.GetFileName(p.OutputFilename), energyStart, energyEnd, totalTime.ElapsedMilliseconds);
+        }
+        
         Console.WriteLine("done");
     }
 
