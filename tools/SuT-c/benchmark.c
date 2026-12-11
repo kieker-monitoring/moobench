@@ -23,7 +23,7 @@ bool make_bool(gchar* label) {
 }
 
 int main(int argc, char *argv[]) {
-    struct timespec res;
+    struct timespec start, stop;
 
     if (argc < 1) {
         printf("Path to the benchmark configuration file was not provided.");
@@ -54,24 +54,20 @@ int main(int argc, char *argv[]) {
     long duration;
 
     for (int i=0; i < total_calls; i++) {
-        clock_gettime(CLOCK_REALTIME,&res);
-        long start_ns = res.tv_nsec;
+        clock_gettime(CLOCK_MONOTONIC, &start);
 
         monitored_method(method_time, recursion_depth);
 
-        clock_gettime(CLOCK_REALTIME,&res);
-        long stop_ns = res.tv_nsec;
+        clock_gettime(CLOCK_MONOTONIC, &stop);
 
-        duration = stop_ns - start_ns;
-        // correct for clock overflow
-        if (duration < 0)
-            duration = 1000000000 + duration;
+        duration = (stop.tv_sec - start.tv_sec) * G_GINT64_CONSTANT(1000000000)
+                   + (stop.tv_nsec - start.tv_nsec);
 
         if (i % 100000 == 0 && i > 0) {
-            printf("Call %d: %ld ns", i, duration);
+            printf("Call %d: %" G_GINT64_FORMAT " ns", i, duration);
         }
 
-        fprintf(output_file, "%d;%ld\n", thread_id, duration);
+        fprintf(output_file, "%d;%" G_GINT64_FORMAT "\n", thread_id, duration);
     }
 
     fclose(output_file);
