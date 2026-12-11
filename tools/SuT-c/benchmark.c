@@ -1,6 +1,7 @@
 #include "monitored_application.h"
 #include "energy_reader.h"
 #include <glib.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
