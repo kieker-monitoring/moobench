@@ -17,8 +17,13 @@ Currently (fully) supported observability frameworks are:
 * Kieker with Java (http://kieker-monitoring.net)
 * Kieker with Python (http://kieker-monitoring.net)
 * k-perf with Kotlin
-* OpenTelemetry with Java (https://opentelemetry.io/)
-* OpenTelemetry with Python (https://opentelemetry.io/)
+* OpenTelemetry (https://opentelemetry.io/) with
+   * c++
+   * C#
+   * Go
+   * Java 
+   * PHP
+   * Python
 * PinPoint with Java (https://github.com/pinpoint-apm/pinpoint)
 * Scouter with Java (https://github.com/scouter-project/scouter)
 * Skywalking with Java (https://skywalking.apache.org/)
@@ -71,6 +76,8 @@ To use MooBench, please make sure the following tools are installed:
 - For Kotlin:
     * A recent JDK installation (OpenJDK 21 or newer)
     * Node.js
+- For c / c++ all necessary build dependencies, i.e.:
+    * For Rocky / Alma: `sudo dnf install -y epel-release; sudo dnf config-manager --set-enabled crb; sudo dnf install gcc gcc-c++ make cmake git pkgconf-pkg-config glib2-devel libcurl-devel json-devel protobuf-devel protobuf-compiler`
 
 ### Benchmark Execution
 
