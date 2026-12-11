@@ -56,6 +56,13 @@ function createRLabels() {
   echo $LABELS
 }
 
+## Energy entry for SuTs configured by an ini file (SuT-c, SuT-python)
+function energyIniEntry() {
+  if [ "${ENERGY,,}" == "true" ]; then
+    echo "energy_output = ${RAWFN}-energy.csv"
+  fi
+}
+
 ## Generate Results file
 function runStatistics() {
   if [ "${TOTAL_NUM_OF_CALLS}" == 1 ]; then
