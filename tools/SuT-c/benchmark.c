@@ -1,4 +1,5 @@
 #include "monitored_application.h"
+#include "energy_reader.h"
 #include <glib.h>
 #include <stdio.h>
 #include <string.h>
@@ -45,6 +46,7 @@ int main(int argc, char *argv[]) {
     long recursion_depth = g_ascii_strtoll(get_value_or_stop(key_file, "Benchmark", "recursion_depth"), NULL, 10);
     long method_time = g_ascii_strtoll(get_value_or_stop(key_file, "Benchmark","method_time"), NULL, 10);
     gchar* output_filename = get_value_or_stop(key_file, "Benchmark", "output_filename");
+    gchar* energy_output = g_key_file_get_string(key_file, "Benchmark", "energy_output", NULL);
 
     printf("Writing results to: %s\n", output_filename);
     printf("Starting execution: %ld calls.\n", total_calls);
@@ -52,6 +54,9 @@ int main(int argc, char *argv[]) {
     FILE* output_file = fopen(output_filename, "w");
     int thread_id = 0;
     long duration;
+    
+    gint64 energy_start = energy_output != NULL ? energy_read() : 0;
+    gint64 start_us = g_get_monotonic_time();
 
     for (int i=0; i < total_calls; i++) {
         clock_gettime(CLOCK_MONOTONIC, &start);
@@ -70,7 +75,16 @@ int main(int argc, char *argv[]) {
         fprintf(output_file, "%d;%" G_GINT64_FORMAT "\n", thread_id, duration);
     }
 
+    gint64 total_time_ms = (g_get_monotonic_time() - start_us) / 1000;
+    gint64 energy_end = energy_output != NULL ? energy_read() : 0;
+
     fclose(output_file);
+    
+    if (energy_output != NULL) {
+        gchar* result_name = g_path_get_basename(output_filename);
+        energy_write(energy_output, result_name, energy_start, energy_end, total_time_ms);
+        g_free(result_name);
+    }
 
     printf("Benchmark finished.\n");
 }
