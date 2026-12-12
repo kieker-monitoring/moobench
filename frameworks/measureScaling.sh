@@ -4,9 +4,11 @@ function runAll {
   MODE=$1
   start=$(pwd)
   for framework in inspectIT-java OpenTelemetry-java Kieker-java Scouter-java elasticapm-java pinpoint-java Skywalking-java; do
-    echo "Running Depth Scaling $framework"
+    echo "Running $MODE scaling $framework"
     if [ "$MODE" = "DEPTH" ]; then
       runDepthScaling "$framework"
+    elif [ "$MODE" = "GRID" ]; then
+      runGridScaling "$framework"
     else
       runThreadScaling "$framework"
     fi
@@ -20,7 +22,7 @@ function runThreadScaling {
   RESULTS_DIR="parallel-results-${framework}"
   checkDirectory RESULTS_DIR "${RESULTS_DIR}" create
 
-  for threads in 1 2 3 4; do
+  for threads in ${SCALING_THREADS:-1 2 3 4}; do
     export THREADS=$threads
     echo "Running $threads"
     ./measure.sh &> ${RESULTS_DIR}/parallel_$threads.txt
@@ -28,6 +30,9 @@ function runThreadScaling {
       echo "File results-$framework/results.zip missing; aborting"
       exit 1
     fi
+    zip -jqr ${RESULTS_DIR}/output-$threads.zip results-$framework/output_*
+    rm results-$framework/output_*
+
     mv results-$framework/results.zip ${RESULTS_DIR}/results-$threads.zip
   done
 
@@ -41,7 +46,7 @@ function runDepthScaling {
   RESULTS_DIR="exp-results-${framework}"
   checkDirectory RESULTS_DIR "${RESULTS_DIR}" create
 
-  for depth in 2 4 8 16 32 64 128; do
+  for depth in ${SCALING_DEPTHS:-2 4 8 16 32 64 128}; do
     export RECURSION_DEPTH=$depth
     echo "Running $depth"
     ./measure.sh &> ${RESULTS_DIR}/depth_$depth.txt
@@ -54,6 +59,35 @@ function runDepthScaling {
     rm results-$framework/output_*
 
     mv results-$framework/results.zip ${RESULTS_DIR}/results-$RECURSION_DEPTH.zip
+  done
+
+  cd "${start}"
+}
+
+function runGridScaling {
+  framework=$1
+  cd "${framework}"
+
+  RESULTS_DIR="grid-results-${framework}"
+  checkDirectory RESULTS_DIR "${RESULTS_DIR}" create
+
+  for threads in ${SCALING_THREADS:-1 2 3 4}; do
+    for depth in ${SCALING_DEPTHS:-2 4 8 16 32 64 128}; do
+      export THREADS=$threads
+      export RECURSION_DEPTH=$depth
+      echo "Running threads $threads, depth $depth"
+      ./measure.sh &> ${RESULTS_DIR}/grid_${threads}_${depth}.txt
+      if [ ! -f results-$framework/results.zip ]; then
+        echo "File results-$framework/results.zip missing; aborting"
+        exit 1
+      fi
+
+      zip -jqr ${RESULTS_DIR}/output-${threads}-${depth}.zip results-$framework/output_*
+      rm results-$framework/output_*
+
+      mv results-$framework/results.zip ${RESULTS_DIR}/results-${threads}-${depth}.zip
+      [ -f results-$framework/runs.csv ] && mv results-$framework/runs.csv ${RESULTS_DIR}/runs-${threads}-${depth}.csv
+    done
   done
 
   cd "${start}"
@@ -78,7 +112,7 @@ else
 fi
 
 if [[ -z "$1" ]]; then
-  echo "Usage: $0 <ALL|foldername> <DEPTH|THREADS>"
+  echo "Usage: $0 <ALL|foldername> <DEPTH|THREADS|GRID>"
   exit 1
 fi
 
@@ -96,8 +130,11 @@ ALL)
   ;;
 *)
   benchmark=$1
+  start=$(pwd)
   if [ "$MODE" = "DEPTH" ]; then
     runDepthScaling "$benchmark"
+  elif [ "$MODE" = "GRID" ]; then
+    runGridScaling "$benchmark"
   else
     runThreadScaling "$benchmark"
   fi
