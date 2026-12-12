@@ -106,3 +106,9 @@ tools/SuT-CSharp/build/
 
 # PHP specific
 frameworks/OpenTelemetry-PHP/OpenTelemetry-config/vendor/
+
+# Scaling results (measureScaling.sh) and logs
+frameworks/*/exp-results-*/
+frameworks/*/parallel-results-*/
+frameworks/*/grid-results-*/
+frameworks/log_*.txt
