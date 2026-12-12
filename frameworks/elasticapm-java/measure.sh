@@ -50,7 +50,7 @@ if [ ! -f $AGENT_JAR ]; then
 fi
 
 checkDirectory data-dir "${DATA_DIR}" create
-checkFile log "${DATA_DIR}/kieker.log" clean
+checkFile log "${DATA_DIR}/elasticapm.log" clean
 cleanupResults
 mkdir -p $RESULTS_DIR
 PARENT=$(dirname "${RESULTS_DIR}")

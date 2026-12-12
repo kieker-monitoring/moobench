@@ -95,7 +95,7 @@ info "----------------------------------"
 for ((i = 1; i <= ${NUM_OF_LOOPS}; i += 1)); do
   k=0
   info "## Starting iteration ${i}/${NUM_OF_LOOPS}"
-  echo "## Starting iteration ${i}/${NUM_OF_LOOPS}" >> "${BASE_DIR}/OpenTelemetry.log"
+  echo "## Starting iteration ${i}/${NUM_OF_LOOPS}" >> "${BASE_DIR}/pinpoint.log"
 
   executeBenchmark
   printIntermediaryResults "${i}"
@@ -108,7 +108,7 @@ runEnergyStatistics
 
 cleanupResults
 
-mv "${BASE_DIR}/OpenTelemetry.log" "${RESULTS_DIR}/OpenTelemetry.log"
+mv "${BASE_DIR}/pinpoint.log" "${RESULTS_DIR}/pinpoint.log"
 [ -f "${RESULTS_DIR}/hotspot-1-${RECURSION_DEPTH}-1.log" ] && grep "<task " "${RESULTS_DIR}/"hotspot-*.log > "${RESULTS_DIR}/java.log"
 [ -f "${BASE_DIR}/errorlog.txt" ] && mv "${BASE_DIR}/errorlog.txt" "${RESULTS_DIR}"
 
