@@ -29,6 +29,7 @@ function runThreadScaling {
       exit 1
     fi
     mv results-$framework/results.zip ${RESULTS_DIR}/results-$threads.zip
+    [ -f results-$framework/runs.csv ] && mv results-$framework/runs.csv ${RESULTS_DIR}/runs-$threads.csv
   done
 
   cd "${start}"
@@ -54,6 +55,7 @@ function runDepthScaling {
     rm results-$framework/output_*
 
     mv results-$framework/results.zip ${RESULTS_DIR}/results-$RECURSION_DEPTH.zip
+    [ -f results-$framework/runs.csv ] && mv results-$framework/runs.csv ${RESULTS_DIR}/runs-$RECURSION_DEPTH.csv
   done
 
   cd "${start}"
@@ -83,6 +85,7 @@ if [[ -z "$1" ]]; then
 fi
 
 MODE=${2:-DEPTH}
+export SCALING_MODE=$MODE
 
 echo "Running mode $MODE"
 
@@ -103,3 +106,4 @@ ALL)
   fi
   ;;
 esac
+
