@@ -42,18 +42,40 @@ function getFileAverages {
   done
 }
 
+function writeEvolutionHeader {
+  framework=$1
+  outputfile=$2
+  unset TITLE
+  source "$scriptdir/../frameworks/$framework/labels.sh" 2>/dev/null || true
+  nvariants=$(echo $variants | wc -w)
+  { echo -n "# depth;"
+    for variant in $variants; do
+      echo -n "${TITLE[$variant]:-$variant};stddev;"
+    done
+    echo
+  } > $outputfile
+}
+
 function getDurationEvolution {
   framework=$1
   resultsfolder=$2
   variants=$(cat $resultsfolder/duration_$framework.csv | awk -F';' '{print $1}' | sort | uniq)
   sizes=$(cat $resultsfolder/duration_$framework.csv | awk -F';' '{print $2}' | sort -n | uniq)
+  writeEvolutionHeader $framework $resultsfolder/evolution_$framework.csv
   for size in $sizes; do
     echo -n "$size;"
     for variant in $variants; do
       cat $resultsfolder/duration_$framework.csv | grep "^$variant;$size;" | awk -F';' '{print $3}' | getSum | awk '{print $2";"$5";"}' | tr -d "\n"
     done
     echo
-  done > $resultsfolder/evolution_$framework.csv
+  done >> $resultsfolder/evolution_$framework.csv
+  
+  echo "plotting $resultsfolder/evolution_$framework.csv'"
+  gnuplot -e "inputfile='$resultsfolder/evolution_$framework.csv'" \
+          -e "outputfile='$resultsfolder/graphs/evolution_$framework.pdf'" \
+          -e "ylabel_label='Duration ns'" \
+          -e "nvariants=$nvariants" \
+          -c "$scriptdir/plotEvolution.plt"
 }
 
 function getRAMEvolution {
@@ -61,13 +83,19 @@ function getRAMEvolution {
   resultsfolder=$2
   variants=$(cat $resultsfolder/ram_$framework.csv | awk -F';' '{print $1}' | sort | uniq)
   sizes=$(cat $resultsfolder/duration_$framework.csv | awk -F';' '{print $2}' | sort -n | uniq)
+  writeEvolutionHeader $framework $resultsfolder/evolution_ram_min_$framework.csv
   for size in $sizes; do
     echo -n "$size;"
     for variant in $variants; do
       cat $resultsfolder/ram_$framework.csv | grep "^$variant;$size;" | awk -F';' '{print $3}' | getSum | awk '{print $2";"$5";"}' | tr -d "\n"
     done
     echo
-  done > $resultsfolder/evolution_ram_min_$framework.csv
+  done >> $resultsfolder/evolution_ram_min_$framework.csv
+  gnuplot -e "inputfile='$resultsfolder/evolution_ram_min_$framework.csv'" \
+          -e "outputfile='$resultsfolder/graphs/evolution_ram_min_$framework.pdf'" \
+          -e "ylabel_label='RAM / MB'" \
+          -e "nvariants=$nvariants" \
+          -c "$scriptdir/plotEvolution.plt"
 }
 
 function getAbsoluteRAMEvolution {
@@ -75,13 +103,19 @@ function getAbsoluteRAMEvolution {
   resultsfolder=$2
   variants=$(cat $resultsfolder/ram_$framework.csv | awk -F';' '{print $1}' | sort | uniq)
   sizes=$(cat $resultsfolder/duration_$framework.csv | awk -F';' '{print $2}' | sort -n | uniq)
+  writeEvolutionHeader $framework $resultsfolder/evolution_ram_max_$framework.csv
   for size in $sizes; do
     echo -n "$size;"
     for variant in $variants; do
       cat $resultsfolder/ram_$framework.csv | grep "^$variant;$size;" | awk -F';' '{print $4}' | getSum | awk '{print $2";"$5";"}' | tr -d "\n"
     done
     echo
-  done > $resultsfolder/evolution_ram_max_$framework.csv
+  done >> $resultsfolder/evolution_ram_max_$framework.csv
+  gnuplot -e "inputfile='$resultsfolder/evolution_ram_max_$framework.csv'" \
+          -e "outputfile='$resultsfolder/graphs/evolution_ram_max_$framework.pdf'" \
+          -e "ylabel_label='RAM / MB'" \
+          -e "nvariants=$nvariants" \
+          -c "$scriptdir/plotEvolution.plt"
 }
 
 function getGCEvolution {
@@ -89,13 +123,19 @@ function getGCEvolution {
   resultsfolder=$2
   variants=$(cat $resultsfolder/ram_$framework.csv | awk -F';' '{print $1}' | sort | uniq)
   sizes=$(cat $resultsfolder/duration_$framework.csv | awk -F';' '{print $2}' | sort -n | uniq)
+  writeEvolutionHeader $framework $resultsfolder/evolution_gc_$framework.csv
   for size in $sizes; do
     echo -n "$size;"
     for variant in $variants; do
       cat $resultsfolder/ram_$framework.csv | grep "^$variant;$size;" | awk -F';' '{print $5}' | getSum | awk '{print $2";"$5";"}' | tr -d "\n"
     done
     echo
-  done > $resultsfolder/evolution_gc_$framework.csv
+  done >> $resultsfolder/evolution_gc_$framework.csv
+  gnuplot -e "inputfile='$resultsfolder/evolution_gc_$framework.csv'" \
+          -e "outputfile='$resultsfolder/graphs/evolution_gc_$framework.pdf'" \
+          -e "ylabel_label='GC Count'" \
+          -e "nvariants=$nvariants" \
+          -c "$scriptdir/plotEvolution.plt"
 }
 
 function getFrameworkEvolutionFolder {
@@ -105,6 +145,7 @@ function getFrameworkEvolutionFolder {
   if [ ! -d $resultsfolder ]; then
     mkdir -p $resultsfolder
   fi
+  mkdir -p $resultsfolder/graphs
 
   if [ ! -f $resultsfolder/duration_$framework.csv ] || [ ! -f $resultsfolder/ram_$framework.csv ]; then
     cd $folder
@@ -149,8 +190,9 @@ if [[ "$1" != /* ]]; then
 fi
 
 start=$(pwd)
+scriptdir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-for framework in Kieker-java OpenTelemetry-java inspectIT-java elasticapm-java Skywalking-java pinpoint-java Scouter-java; do
+for framework in Kieker-java OpenTelemetry-java inspectIT-java elasticapm-java Skywalking-java pinpoint-java Scouter-java OpenTelemetry-java OpenTelemetry-cpp OpenTelemetry-CSharp; do
   echo "Analysing $framework"
   getFrameworkEvolutionFile $1 $framework
 done
