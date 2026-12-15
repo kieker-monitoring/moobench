@@ -40,8 +40,8 @@ try:
     output_filename = parser.get('Benchmark', 'output_filename')
     ini_path = parser.get('Benchmark','config_path')
     instrumentation_on = parser.getboolean('Benchmark', 'instrumentation_on')
-    kieker_inactive = parser.getboolean('Benchmark', 'kieker_inactive', fallback=None)
-    kieker_approach = parser.getint('Benchmark', 'kieker_approach', fallback=None)
+    kieker_inactive = parser.getboolean('Benchmark', 'kieker_inactive', fallback=False)
+    kieker_approach = parser.getint('Benchmark', 'kieker_approach', fallback=1)
     energy_output = parser.get('Benchmark', 'energy_output', fallback=None)
 except Exception as e:
     print(f"Error parsing config: {e}")
