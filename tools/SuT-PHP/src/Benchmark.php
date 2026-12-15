@@ -24,12 +24,14 @@ final class BenchmarkParameter
     public int $methodTime = 0;
     public int $totalThreads = 1;
     public int $recursionDepth = 10;
+    public bool $energy = false;
+    public string $energyOutput = '';
 
     public static function parse(): self
     {
         $options = \getopt('', [
             'output-filename:', 'total-calls:', 'method-time:', 'total-threads:',
-            'recursion-depth:', 'quickstart', 'application:',
+            'recursion-depth:', 'quickstart', 'application:', 'Energy', 'energy-output:',
         ]);
         $p = new self();
         $p->outputFilename = (string) ($options['output-filename'] ?? '');
@@ -37,6 +39,8 @@ final class BenchmarkParameter
         $p->methodTime = (int) ($options['method-time'] ?? $p->methodTime);
         $p->totalThreads = (int) ($options['total-threads'] ?? $p->totalThreads);
         $p->recursionDepth = (int) ($options['recursion-depth'] ?? $p->recursionDepth);
+        $p->energy = isset($options['Energy']);
+        $p->energyOutput = (string) ($options['energy-output'] ?? '');
         if (isset($options['quickstart'])) {
             $p->totalCalls = 1;
         }
@@ -71,6 +75,8 @@ final class Benchmark
         $gcs = new \SplFixedArray($p->totalCalls);
         $methodTime = $p->methodTime;
         $recursionDepth = $p->recursionDepth;
+        $energyStart = $p->energy ? EnergyReader::read() : 0;
+        $totalStart = \hrtime(true);
 
         for ($i = 0; $i < $p->totalCalls; $i++) {
             $gcRuns = \gc_status()['runs'];
@@ -84,6 +90,9 @@ final class Benchmark
                 echo $i, "\n";
             }
         }
+        
+        $totalTimeMs = \intdiv(\hrtime(true) - $totalStart, 1000000);
+        $energyEnd = $p->energy ? EnergyReader::read() : 0;
 
         echo ' # Writing results ... ';
         $f = \fopen($p->outputFilename, 'wb');
@@ -101,6 +110,10 @@ final class Benchmark
         }
         \fwrite($f, $buffer);
         \fclose($f);
+        
+        if ($p->energy) {
+            EnergyReader::write($p->energyOutput, \basename($p->outputFilename), $energyStart, $energyEnd, $totalTimeMs);
+        }
         echo "done\n";
     }
 }

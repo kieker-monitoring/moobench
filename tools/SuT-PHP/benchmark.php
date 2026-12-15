@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/src/Benchmark.php';
+require __DIR__ . '/src/EnergyReader.php';
 require __DIR__ . '/src/MonitoredClassSimple.php';
 
 use MooBench\Application\MonitoredClassSimple;
