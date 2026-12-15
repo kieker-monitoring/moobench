@@ -38,8 +38,8 @@ try:
     recursion_depth = int(parser.get('Benchmark','recursion_depth'))
     method_time = int(parser.get('Benchmark','method_time'))
     output_filename = parser.get('Benchmark', 'output_filename')
-    ini_path = parser.get('Benchmark','config_path')
     instrumentation_on = parser.getboolean('Benchmark', 'instrumentation_on')
+    kieker_config_path = parser.get('Benchmark','kieker_config_path')
     kieker_inactive = parser.getboolean('Benchmark', 'kieker_inactive', fallback=False)
     kieker_approach = parser.getint('Benchmark', 'kieker_approach', fallback=1)
     energy_output = parser.get('Benchmark', 'energy_output', fallback=None)
@@ -50,7 +50,7 @@ except Exception as e:
 # Setup Kieker only if requested
 if KIEKER_AVAILABLE and instrumentation_on:
     # This segment runs only for the original Kieker framework logic
-    some_var = MonitoringController(ini_path)
+    some_var = MonitoringController(kieker_config_path)
     if kieker_approach == 2:
         sys.meta_path.insert(0, InstrumentOnImportFinder(ignore_list=[], empty=kieker_inactive, debug_on=False))
     else:
