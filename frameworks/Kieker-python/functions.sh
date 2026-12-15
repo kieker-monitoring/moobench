@@ -37,6 +37,7 @@ inactive = $inactive
 instrumentation_on = $instrument
 approach = $approach
 output_filename = ${RAWFN}-${loop}-${RECURSION_DEPTH}-${config}.csv
+$(energyIniEntry)
 EOF
 }
 

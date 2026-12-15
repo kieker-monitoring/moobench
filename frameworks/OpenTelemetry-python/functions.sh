@@ -16,6 +16,7 @@ inactive = False
 instrumentation_on = False
 approach = 1
 output_filename = $filename
+$(energyIniEntry)
 EOF
   # Setting instrumentation_on to False is required to disable Kieker
 }

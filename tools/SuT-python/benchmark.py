@@ -4,6 +4,9 @@ import configparser
 import re
 import os
 
+# imported before the Kieker import hooks are installed, so it is never instrumented
+from energy_reader import read_energy, write_energy
+
 try:
     from opentelemetry import trace
     from opentelemetry.sdk.trace import TracerProvider
@@ -39,6 +42,7 @@ try:
     inactive = parser.getboolean('Benchmark', 'inactive')
     instrumentation_on = parser.getboolean('Benchmark', 'instrumentation_on')
     approach = parser.getint('Benchmark', 'approach')
+    energy_output = parser.get('Benchmark', 'energy_output', fallback=None)
 except Exception as e:
     print(f"Error parsing config: {e}")
     sys.exit(1)
@@ -89,6 +93,9 @@ print(f"Starting execution: {total_calls} calls.")
 output_file = open(output_filename, "w")
 thread_id = 0
 
+energy_start = read_energy() if energy_output else 0
+start_time_ns = time.monotonic_ns()
+
 for i in range(total_calls):
 
     start_ns = time.time_ns()
@@ -110,6 +117,11 @@ for i in range(total_calls):
     output_file.write(f"{thread_id};{duration}\n")
 
 output_file.close()
+
+if energy_output:
+    total_time_ms = (time.monotonic_ns() - start_time_ns) // 1_000_000
+    energy_end = read_energy()
+    write_energy(energy_output, os.path.basename(output_filename), energy_start, energy_end, total_time_ms)
 
 if OTEL_AVAILABLE and os.environ.get('OTEL_TRACES_EXPORTER') in ('zipkin', 'otlp'):
     print("Flushing traces to Zipkin (waiting 5s)...")
