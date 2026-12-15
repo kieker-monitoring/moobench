@@ -39,9 +39,9 @@ try:
     method_time = int(parser.get('Benchmark','method_time'))
     output_filename = parser.get('Benchmark', 'output_filename')
     ini_path = parser.get('Benchmark','config_path')
-    inactive = parser.getboolean('Benchmark', 'inactive')
     instrumentation_on = parser.getboolean('Benchmark', 'instrumentation_on')
-    approach = parser.getint('Benchmark', 'approach')
+    kieker_inactive = parser.getboolean('Benchmark', 'kieker_inactive', fallback=None)
+    kieker_approach = parser.getint('Benchmark', 'kieker_approach', fallback=None)
     energy_output = parser.get('Benchmark', 'energy_output', fallback=None)
 except Exception as e:
     print(f"Error parsing config: {e}")
@@ -51,12 +51,12 @@ except Exception as e:
 if KIEKER_AVAILABLE and instrumentation_on:
     # This segment runs only for the original Kieker framework logic
     some_var = MonitoringController(ini_path)
-    if approach == 2:
-        sys.meta_path.insert(0, InstrumentOnImportFinder(ignore_list=[], empty=inactive, debug_on=False))
+    if kieker_approach == 2:
+        sys.meta_path.insert(0, InstrumentOnImportFinder(ignore_list=[], empty=kieker_inactive, debug_on=False))
     else:
         pattern_object = re.compile('monitored_application')
         exclude_modules = list()
-        sys.meta_path.insert(0, PostImportFinder(pattern_object, exclude_modules, empty=inactive))
+        sys.meta_path.insert(0, PostImportFinder(pattern_object, exclude_modules, empty=kieker_inactive))
 
 # opentelemetry manual instrumentation
 tracer = None

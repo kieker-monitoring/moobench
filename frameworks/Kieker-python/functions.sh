@@ -33,9 +33,9 @@ total_calls = ${TOTAL_NUM_OF_CALLS}
 recursion_depth = ${RECURSION_DEPTH}
 method_time = ${METHOD_TIME}
 config_path = ${BASE_DIR}/monitoring.ini
-inactive = $inactive
 instrumentation_on = $instrument
-approach = $approach
+kieker_inactive = $inactive
+kieker_approach = $approach
 output_filename = ${RAWFN}-${loop}-${RECURSION_DEPTH}-${config}.csv
 $(energyIniEntry)
 EOF

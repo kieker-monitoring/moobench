@@ -12,9 +12,7 @@ total_calls = ${TOTAL_NUM_OF_CALLS}
 recursion_depth = ${RECURSION_DEPTH}
 method_time = ${METHOD_TIME}
 config_path = ${BASE_DIR}/monitoring.ini
-inactive = False
 instrumentation_on = False
-approach = 1
 output_filename = $filename
 $(energyIniEntry)
 EOF
