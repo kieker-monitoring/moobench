@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"sync"
 	"time"
@@ -30,6 +31,8 @@ type Parameter struct {
 	TotalThreads   int
 	RecursionDepth int
 	Quickstart     bool
+	Energy         bool
+	EnergyOutput   string
 }
 
 // ParseFlags parses the standard MooBench command line flags.
@@ -41,6 +44,8 @@ func ParseFlags() Parameter {
 	flag.IntVar(&p.TotalThreads, "total-threads", 1, "number of benchmark threads (goroutines)")
 	flag.IntVar(&p.RecursionDepth, "recursion-depth", 10, "recursion depth of the monitored method")
 	flag.BoolVar(&p.Quickstart, "quickstart", false, "only run a single call (smoke test)")
+	flag.BoolVar(&p.Energy, "Energy", false, "measure the energy consumption of the benchmark")
+	flag.StringVar(&p.EnergyOutput, "energy-output", "", "energy result file, output is appended")
 	// accepted for compatibility with the Java SuT, ignored
 	flag.String("application", "", "ignored (compatibility with SuT-java)")
 	flag.Parse()
@@ -70,9 +75,18 @@ func Run(p Parameter, monitored MonitoredFunc) {
 		p.TotalCalls, p.MethodTime, p.RecursionDepth, p.TotalThreads)
 
 	results := make([][]int64, p.TotalThreads)
-	var wg sync.WaitGroup
 	for t := 0; t < p.TotalThreads; t++ {
 		results[t] = make([]int64, p.TotalCalls)
+	}
+
+	var energyStart, energyEnd int64
+	if p.Energy {
+		energyStart = ReadEnergy()
+	}
+	startTime := time.Now()
+
+	var wg sync.WaitGroup
+	for t := 0; t < p.TotalThreads; t++ {
 		wg.Add(1)
 		go func(times []int64) {
 			defer wg.Done()
@@ -88,6 +102,10 @@ func Run(p Parameter, monitored MonitoredFunc) {
 		}(results[t])
 	}
 	wg.Wait()
+	totalTimeMs := time.Since(startTime).Milliseconds()
+	if p.Energy {
+		energyEnd = ReadEnergy()
+	}
 
 	fmt.Print(" # Writing results ... ")
 	f, err := os.Create(p.OutputFilename)
@@ -113,5 +131,8 @@ func Run(p Parameter, monitored MonitoredFunc) {
 		os.Exit(1)
 	}
 	f.Close()
+	if p.Energy {
+		WriteEnergy(p.EnergyOutput, filepath.Base(p.OutputFilename), energyStart, energyEnd, totalTimeMs)
+	}
 	fmt.Println("done")
 }
