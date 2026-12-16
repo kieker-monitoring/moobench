@@ -95,32 +95,12 @@ results.skip=${SKIP}
 configs.drop_outliers=${R_DROP_OUTLIERS}
 configs.time_unit=${TIME_UNIT:-1000}
 configs.report_method_time=${R_REPORT_METHOD_TIME}
+configs.threads=${THREADS}
+configs.mode="${SCALING_MODE}"
 source("${RSCRIPT_PATH}")
 EOF
 }
 
-## Generate Energy Results file
-function runEnergyStatistics() {
-  ENERGY_FILE="${RAWFN}-energy.csv"
-  if [ ! -s "${ENERGY_FILE}" ]; then
-    return
-  fi
-  ENERGY_INDICES=$(echo $MOOBENCH_CONFIGURATIONS | tr " " ",")
-  RAPL_MAX_RANGE=$(cat /sys/class/powercap/intel-rapl:0/max_energy_range_uj 2> /dev/null || echo 0)
-  R --vanilla --silent << EOF
-energy_fn="${ENERGY_FILE}"
-out_report_fn="${RESULTS_DIR}/energy-report.txt"
-out_csv_fn="${RESULTS_DIR}/energy-summary.csv"
-configs.labels=c($LABELS)
-configs.indices=c($ENERGY_INDICES)
-configs.framework_name="${FRAMEWORK_NAME}"
-configs.threads=${THREADS}
-configs.recursion=${RECURSION_DEPTH}
-configs.rapl_max_range=${RAPL_MAX_RANGE}
-results.count=${TOTAL_NUM_OF_CALLS}
-source("${ENERGY_RSCRIPT_PATH}")
-EOF
-}
 
 ## Energy parameters for the benchmark call
 function energyParams() {
@@ -356,7 +336,6 @@ function executeAllLoops {
   # Create R labels
   LABELS=$(createRLabels)
   runStatistics
-  runEnergyStatistics
 
   cleanupResults
 
