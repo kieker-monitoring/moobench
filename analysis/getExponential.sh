@@ -35,6 +35,16 @@ function getFileAverages {
         echo $variant";"$size";"$min";"$max";"$gcs
       done
     done >> $resultsfolder/ram_$framework.csv
+    
+    if [ -f $folder/raw-energy.csv ]; then
+      maxRange=0 # TODO: Should be obtained from measurement machine
+      awk -F';' -v size=$size -v maxRange=$maxRange 'NR > 1 {
+          split($1, parts, "[-.]")
+          energy = $3 - $2
+          if (energy < 0 && maxRange > 0) energy += maxRange
+          print parts[4]";"size";"energy";"$4
+        }' $folder/raw-energy.csv >> $resultsfolder/energy_$framework.csv
+    fi
 
     echo "Written to $resultsfolder/duration_$framework.csv"
     cat $resultsfolder/duration_$framework.csv
@@ -138,6 +148,29 @@ function getGCEvolution {
           -c "$scriptdir/plotEvolution.plt"
 }
 
+function getEnergyEvolution {
+  framework=$1
+  resultsfolder=$2
+  if [ ! -s $resultsfolder/energy_$framework.csv ]; then
+    return
+  fi
+  variants=$(cat $resultsfolder/energy_$framework.csv | awk -F';' '{print $1}' | sort | uniq)
+  sizes=$(cat $resultsfolder/energy_$framework.csv | awk -F';' '{print $2}' | sort -n | uniq)
+  writeEvolutionHeader $framework $resultsfolder/evolution_energy_$framework.csv
+  for size in $sizes; do
+    echo -n "$size;"
+    for variant in $variants; do
+      cat $resultsfolder/energy_$framework.csv | grep "^$variant;$size;" | awk -F';' '{print $3/1000000}' | getSum | awk '{print $2";"$5";"}' | tr -d "\n"
+    done
+    echo
+  done >> $resultsfolder/evolution_energy_$framework.csv
+  gnuplot -e "inputfile='$resultsfolder/evolution_energy_$framework.csv'" \
+            -e "outputfile='$resultsfolder/graphs/evolution_energy_$framework.pdf'" \
+            -e "ylabel_label='Energy / J'" \
+            -e "nvariants=$nvariants" \
+            -c "$scriptdir/plotEvolution.plt"
+}
+
 function getFrameworkEvolutionFolder {
   folder=$1
   framework=$2
@@ -158,6 +191,7 @@ function getFrameworkEvolutionFolder {
   getAbsoluteRAMEvolution $framework $resultsfolder
   getRAMEvolution $framework $resultsfolder
   getGCEvolution $framework $resultsfolder
+  getEnergyEvolution $framework $resultsfolder
 }
 
 function getFrameworkEvolutionFile {
@@ -192,7 +226,7 @@ fi
 start=$(pwd)
 scriptdir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-for framework in Kieker-java OpenTelemetry-java inspectIT-java elasticapm-java Skywalking-java pinpoint-java Scouter-java OpenTelemetry-java OpenTelemetry-cpp OpenTelemetry-CSharp; do
+for framework in Kieker-java OpenTelemetry-java inspectIT-java elasticapm-java Skywalking-java pinpoint-java Scouter-java OpenTelemetry-java OpenTelemetry-cpp OpenTelemetry-CSharp OpenTelemetry-go; do
   echo "Analysing $framework"
   getFrameworkEvolutionFile $1 $framework
 done
