@@ -26,15 +26,17 @@ function getFileAverages {
       done
     done >> $resultsfolder/duration_$framework.csv
 
-    for variant in $variants; do
-      for file in $(ls $1/raw-*-$variant.csv); do
-        minMax=$(awk -F';' '{print $3}' $file | getMinMax)
-        min=$(echo $minMax | awk '{print $2/1000000}') # RAM in MB
-        max=$(echo $minMax | awk '{print $4/1000000}')
-        gcs=$(cat $file | awk -F';' '{sum+=$4} END {print sum}')
-        echo $variant";"$size";"$min";"$max";"$gcs
-      done
-    done >> $resultsfolder/ram_$framework.csv
+    if awk -F';' '$3+0 != 0 {found = 1; exit} END {exit !found}' $folder/raw-*-*-*.csv; then
+      for variant in $variants; do
+        for file in $(ls $1/raw-*-$variant.csv); do
+          minMax=$(awk -F';' '{print $3}' $file | getMinMax)
+          min=$(echo $minMax | awk '{print $2/1000000}') # RAM in MB
+          max=$(echo $minMax | awk '{print $4/1000000}')
+          gcs=$(cat $file | awk -F';' '{sum+=$4} END {print sum}')
+          echo $variant";"$size";"$min";"$max";"$gcs
+        done
+      done >> $resultsfolder/ram_$framework.csv
+    fi
     
     if [ -f $folder/raw-energy.csv ]; then
       maxRange=0 # TODO: Should be obtained from measurement machine
@@ -180,7 +182,7 @@ function getFrameworkEvolutionFolder {
   fi
   mkdir -p $resultsfolder/graphs
 
-  if [ ! -f $resultsfolder/duration_$framework.csv ] || [ ! -f $resultsfolder/ram_$framework.csv ]; then
+  if [ ! -f $resultsfolder/duration_$framework.csv ]; then
     cd $folder
     pwd
     echo "" > $resultsfolder/duration_$framework.csv
@@ -188,9 +190,13 @@ function getFrameworkEvolutionFolder {
   fi
 
   getDurationEvolution $framework $resultsfolder
-  getAbsoluteRAMEvolution $framework $resultsfolder
-  getRAMEvolution $framework $resultsfolder
-  getGCEvolution $framework $resultsfolder
+  
+  if [ -s $resultsfolder/ram_$framework.csv ]; then
+    getAbsoluteRAMEvolution $framework $resultsfolder
+    getRAMEvolution $framework $resultsfolder
+    getGCEvolution $framework $resultsfolder
+  fi
+  
   getEnergyEvolution $framework $resultsfolder
 }
 
@@ -226,7 +232,7 @@ fi
 start=$(pwd)
 scriptdir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-for framework in Kieker-java OpenTelemetry-java inspectIT-java elasticapm-java Skywalking-java pinpoint-java Scouter-java OpenTelemetry-java OpenTelemetry-cpp OpenTelemetry-CSharp OpenTelemetry-go; do
+for framework in Kieker-java inspectIT-java elasticapm-java Skywalking-java pinpoint-java Scouter-java OpenTelemetry-java OpenTelemetry-cpp OpenTelemetry-CSharp OpenTelemetry-go OpenTelemetry-PHP OpenTelemetry-python; do
   echo "Analysing $framework"
   getFrameworkEvolutionFile $1 $framework
 done
