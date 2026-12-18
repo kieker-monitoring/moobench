@@ -39,7 +39,7 @@ try:
     method_time = int(parser.get('Benchmark','method_time'))
     output_filename = parser.get('Benchmark', 'output_filename')
     instrumentation_on = parser.getboolean('Benchmark', 'instrumentation_on')
-    kieker_config_path = parser.get('Benchmark','kieker_config_path')
+    kieker_config_path = parser.get('Benchmark','kieker_config_path', fallback=None)
     kieker_inactive = parser.getboolean('Benchmark', 'kieker_inactive', fallback=False)
     kieker_approach = parser.getint('Benchmark', 'kieker_approach', fallback=1)
     energy_output = parser.get('Benchmark', 'energy_output', fallback=None)
