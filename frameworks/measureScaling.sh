@@ -22,8 +22,18 @@ function runThreadScaling {
   RESULTS_DIR="parallel-results-${framework}"
   checkDirectory RESULTS_DIR "${RESULTS_DIR}" create
 
-  for threads in ${SCALING_THREADS:-1 2 3 4}; do
-    export THREADS=$threads
+  BASE_CALLS=${TOTAL_NUM_OF_CALLS:-2000000}
+  for depth in ${SCALING_DEPTHS:-2 4 8 16 32 64 128}; do
+    export RECURSION_DEPTH=$depth
+    export TOTAL_NUM_OF_CALLS=$BASE_CALLS
+    if [ -n "$MAX_OVERALL_CALLS" ]; then
+      REDUCED_CALLS=$((MAX_OVERALL_CALLS / RECURSION_DEPTH))
+      if [ "$TOTAL_NUM_OF_CALLS" -gt "$REDUCED_CALLS" ]; then
+        echo "Reducing calls to $REDUCED_CALLS"
+        export TOTAL_NUM_OF_CALLS=$REDUCED_CALLS
+      fi
+    fi
+    
     echo "Running $threads"
     ./measure.sh &> ${RESULTS_DIR}/parallel_$threads.txt
     if [ ! -f results-$framework/results.zip ]; then
@@ -48,6 +58,13 @@ function runDepthScaling {
 
   for depth in ${SCALING_DEPTHS:-2 4 8 16 32 64 128}; do
     export RECURSION_DEPTH=$depth
+    if [ ! -z "$MAX_OVERALL_CALLS" ]; then
+      REDUCED_CALLS=$MAX_OVERALL_CALLS/$RECURSION_DEPTH
+      if [ $TOTAL_NUM_OF_CALLS &gt; $REDUCED_CALLS ]; then
+        echo "Reducing calls to $REDUCED_CALLS"
+        export TOTAL_NUM_OF_CALLS=$REDUCED_CALLS
+      fi
+    fi
     echo "Running $depth"
     ./measure.sh &> ${RESULTS_DIR}/depth_$depth.txt
     if [ ! -f results-$framework/results.zip ]; then
