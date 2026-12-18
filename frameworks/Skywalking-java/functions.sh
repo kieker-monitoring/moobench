@@ -34,34 +34,71 @@ function startSkywalkingServer {
   docker pull apache/skywalking-banyandb:${BANYANDB_VERSION}-slim
   docker run -d -p 17912:17912 -p 17913:17913 --name banyandb \
     apache/skywalking-banyandb:${BANYANDB_VERSION}-slim standalone
-  sleep 10
-  cd "${BASE_DIR}/apache-skywalking-apm-bin/bin"
-  ./oapService.sh &
-  SKYWALKING_PID=$!
-  cd "${BASE_DIR}"
-  sleep 2
-  timeout=60
+
+  # Wait until banyandb reports healthy
+  timeout=120
   elapsed=0
-  while ! nc -z localhost 11800; do
+  while ! curl -sf http://localhost:17913/api/healthz > /dev/null; do
     if [ "$elapsed" -ge "$timeout" ]; then
-      echo "Timeout: localhost:11800 is not available after 60 seconds. It seems the Skywalking server did not start correctly."
+      echo "Timeout: banyandb is not healthy after ${timeout} seconds."
+      dumpSkywalkingLogs
       exit 1
     fi
     sleep 2
     elapsed=$((elapsed + 2))
   done
+  echo "banyandb healthy after ${elapsed} seconds"
+
+  # The APM zip has no logs directory, oapService.sh would create it but the redirect below needs it first
+  mkdir -p "${BASE_DIR}/apache-skywalking-apm-bin/logs"
+  cd "${BASE_DIR}/apache-skywalking-apm-bin/bin"
+  # Redirect output and close fd 3
+  ./oapService.sh > ../logs/oap-stdout.log 2>&1 3>&- < /dev/null &
+  SKYWALKING_PID=$!
+  cd "${BASE_DIR}"
+
+  # Wait until the OAP server accepts agent connections
+  timeout=300
+  elapsed=0
+  while ! nc -z localhost 11800; do
+    if ! kill -0 "$SKYWALKING_PID" 2> /dev/null; then
+      echo "Error: The Skywalking server process died after ${elapsed} seconds."
+      dumpSkywalkingLogs
+      exit 1
+    fi
+    if [ "$elapsed" -ge "$timeout" ]; then
+      echo "Timeout: localhost:11800 is not available after ${timeout} seconds. It seems the Skywalking server did not start correctly."
+      dumpSkywalkingLogs
+      exit 1
+    fi
+    sleep 2
+    elapsed=$((elapsed + 2))
+  done
+  echo "Skywalking server started after ${elapsed} seconds"
 }
 
-# Stops the APM server and then the banyandb container
+# Prints the last lines of the Skywalking server and banyandb logs, used when the startup fails
+function dumpSkywalkingLogs {
+  for log in oap.log oap-stdout.log skywalking-oap-server.log; do
+    echo "----- ${log} -----"
+    tail -n 100 "${BASE_DIR}/apache-skywalking-apm-bin/logs/${log}"
+  done
+  echo "----- banyandb -----"
+  docker logs --tail 100 banyandb
+}
+
+# Stops the APM server and then the banyandb container.
+# Safe to call multiple times (it is also called by the EXIT trap in measure.sh).
 function stopSkywalkingServer {
-  if [[ -n "$SKYWALKING_PID" ]]; then
-    kill "$SKYWALKING_PID"
-    wait "$SKYWALKING_PID" 2> /dev/null
+  if [[ -z "$SKYWALKING_PID" ]]; then
+    return
   fi
+  kill "$SKYWALKING_PID" 2> /dev/null
+  wait "$SKYWALKING_PID" 2> /dev/null
+  SKYWALKING_PID=""
   # Empty the logs to avoid interference with next run
   echo "" > "${BASE_DIR}/apache-skywalking-apm-bin/logs/skywalking-oap-server.log"
-  docker stop banyandb
-  docker rm banyandb
+  docker rm -f banyandb
   sleep 3
 }
 
