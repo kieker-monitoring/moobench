@@ -81,10 +81,7 @@ To use MooBench, please make sure the following tools are installed:
     * A JDK, since Zipkin is used as trace receiver
 - For PHP (OpenTelemetry):
     * PHP 8.2 or newer (CLI) with OPcache, the PECL extensions `opentelemetry` and `protobuf`, and composer
-      (Alma: `sudo dnf install php-cli php-opcache php-devel php-pear gcc make && sudo dnf install epel-release && sudo dnf install composer && sudo pecl install opentelemetry protobuf`)
-    * Do not enable the extensions in `php.ini`: `measure.sh` loads them only for the instrumented configurations, so they would otherwise also be loaded in the baseline
-    * The composer dependencies are installed by `measure.sh` on its first run
-    * A JDK, since Zipkin is used as trace receiver
+      (Ubuntu: `sudo apt install php-cli php-dev php-pear composer; sudo pecl install opentelemetry protobuf`, Rocky / Alma: `sudo dnf install php-cli php-opcache php-devel php-pear gcc make && sudo dnf install epel-release && sudo dnf install composer && sudo pecl install opentelemetry protobuf`)
 - For c / c++ all necessary build dependencies, i.e.:
     * For Rocky / Alma: `sudo dnf install -y epel-release; sudo dnf config-manager --set-enabled crb; sudo dnf install gcc gcc-c++ make cmake git pkgconf-pkg-config glib2-devel libcurl-devel json-devel protobuf-devel protobuf-compiler`
 
