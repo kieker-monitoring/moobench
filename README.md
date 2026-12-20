@@ -76,6 +76,15 @@ To use MooBench, please make sure the following tools are installed:
 - For Kotlin:
     * A recent JDK installation (OpenJDK 21 or newer)
     * Node.js
+- For C# (OpenTelemetry):
+    * The .NET 10 SDK (Ubuntu: `sudo apt install dotnet-sdk-10.0`, Rocky / Alma: `sudo dnf install dotnet-sdk-10.0`); the SuTs are built by `measure.sh` with `dotnet publish`, which downloads the OpenTelemetry NuGet packages on its first run
+    * A JDK, since Zipkin is used as trace receiver
+- For PHP (OpenTelemetry):
+    * PHP 8.2 or newer (CLI) with OPcache, the PECL extensions `opentelemetry` and `protobuf`, and composer
+      (Alma: `sudo dnf install php-cli php-opcache php-devel php-pear gcc make && sudo dnf install epel-release && sudo dnf install composer && sudo pecl install opentelemetry protobuf`)
+    * Do not enable the extensions in `php.ini`: `measure.sh` loads them only for the instrumented configurations, so they would otherwise also be loaded in the baseline
+    * The composer dependencies are installed by `measure.sh` on its first run
+    * A JDK, since Zipkin is used as trace receiver
 - For c / c++ all necessary build dependencies, i.e.:
     * For Rocky / Alma: `sudo dnf install -y epel-release; sudo dnf config-manager --set-enabled crb; sudo dnf install gcc gcc-c++ make cmake git pkgconf-pkg-config glib2-devel libcurl-devel json-devel protobuf-devel protobuf-compiler`
 
@@ -137,6 +146,10 @@ The execution may be parameterized by the following environment variables:
 * `REPORT_METHOD_TIME`   true: report the time per method call (recursion chain time divided
                          by `RECURSION_DEPTH`); false: report the time per recursion chain
                          (default false)
+* `MOOBENCH_PERF`        comma-separated list of perf events (e.g. `cycles,instructions,branch-misses,cache-misses`);
+                         if set, each SuT run is wrapped into `perf stat` and the counters are written to
+                         `raw-perf_<loop>_<depth>_<configuration>.csv` (currently only for the OpenTelemetry
+                         frameworks; needs `kernel.perf_event_paranoid` <= 2; unset by default)
 
 If they are unset, the values are set via `init.sh` in the repository root.
 
