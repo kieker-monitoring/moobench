@@ -88,7 +88,7 @@ method_time = ${METHOD_TIME}
 output_filename = ${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv
 $(energyIniEntry)
 INI
-	"${binary}" "${CONFIG_INI}" &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+	$(perfPrefix ${k}) "${binary}" "${CONFIG_INI}" &>"${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
 }
 
 function runInstrumented {

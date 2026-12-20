@@ -129,6 +129,18 @@ function energyParams() {
   fi
 }
 
+## Returns the perf command, that is used as a prefix if analysis with perf should be used.
+# Activated by setting MOOBENCH_PERF=<event,list>   (passed to perf stat -e)
+#
+# To avoid multiplexing, use at maximum 4 counters, e.g.
+# 1) MOOBENCH_PERF=cycles,instructions,branch-misses,cache-misses
+# 2) MOOBENCH_PERF=cycles,instructions,L1-icache-load-misses,iTLB-load-misses,L1-dcache-load-misses,dTLB-load-misses
+function perfPrefix() {
+  if [ -n "${MOOBENCH_PERF}" ]; then
+    echo "perf stat -x ; -e ${MOOBENCH_PERF} -o ${RAWFN}-perf_${i}_${RECURSION_DEPTH}_${1}.csv --"
+  fi
+}
+
 # Directory for downloaded data sinks (Zipkin, Jaeger), shared by all frameworks;
 # a sink is only downloaded if it is not present there yet.
 MISC_DIR="$(

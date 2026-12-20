@@ -46,7 +46,8 @@ function runNoInstrumentation {
     k=$1
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_NOINSTR}"
-    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+    $(perfPrefix ${k}) "${MOOBENCH_BIN}" \
+        --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
         --total-calls "${TOTAL_NUM_OF_CALLS}" \
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
@@ -60,7 +61,8 @@ function runOpenTelemetryNoLogging {
     k=$1
     info " # ${i}.$RECURSION_DEPTH.${k} "${TITLE[$k]}
     export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_LOGGING_DEACTIVATED}"
-    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
+    $(perfPrefix ${k}) "${MOOBENCH_BIN}" \
+        --output-filename "${RAWFN}-${i}-$RECURSION_DEPTH-${k}.csv" \
         --total-calls "${TOTAL_NUM_OF_CALLS}" \
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
@@ -74,7 +76,8 @@ function runOpenTelemetryLogging {
     k=$1
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_LOGGING}"
-    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+    $(perfPrefix ${k}) "${MOOBENCH_BIN}" \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
         --total-calls "${TOTAL_NUM_OF_CALLS}" \
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
@@ -94,7 +97,8 @@ function runOpenTelemetryZipkin {
     startZipkin
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_ZIPKIN}"
-    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+    $(perfPrefix ${k}) "${MOOBENCH_BIN}" \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
         --total-calls "${TOTAL_NUM_OF_CALLS}" \
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
@@ -112,7 +116,8 @@ function runOpenTelemetryZipkinCassandra {
     startZipkin
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_ZIPKIN}"
-    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+    $(perfPrefix ${k}) "${MOOBENCH_BIN}" \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
         --total-calls "${TOTAL_NUM_OF_CALLS}" \
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
@@ -130,7 +135,8 @@ function runOpenTelemetryJaeger {
     startJaegerOtlp
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_JAEGER}"
-    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+    $(perfPrefix ${k}) "${MOOBENCH_BIN}" \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
         --total-calls "${TOTAL_NUM_OF_CALLS}" \
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \
@@ -147,7 +153,8 @@ function runOpenTelemetryPrometheus {
     startPrometheus 9464
     info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
     export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_PROMETHEUS}"
-    "${MOOBENCH_BIN}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+    $(perfPrefix ${k}) "${MOOBENCH_BIN}" \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
         --total-calls "${TOTAL_NUM_OF_CALLS}" \
         --method-time "${METHOD_TIME}" \
         --total-threads "${THREADS}" \

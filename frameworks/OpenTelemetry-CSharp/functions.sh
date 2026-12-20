@@ -41,7 +41,8 @@ function runSuT {
   local k=$1
   local binary=$2
   info " # ${i}.${RECURSION_DEPTH}.${k} ${TITLE[$k]}"
-  "${binary}" --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+  $(perfPrefix ${k}) "${binary}" \
+    --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
     --total-calls "${TOTAL_NUM_OF_CALLS}" \
     --method-time "${METHOD_TIME}" \
     --total-threads "${THREADS}" \

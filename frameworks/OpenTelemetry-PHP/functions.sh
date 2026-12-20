@@ -36,7 +36,7 @@ function runSuT {
 	local k=$1
 	local phpArgs=$2
 	info " # ${i}.${RECURSION_DEPTH}.${k} ${TITLE[$k]}"
-	"${PHP_BIN}" ${PHP_ARGS} ${phpArgs} "${SUT_PHP_SCRIPT}" \
+	$(perfPrefix ${k}) "${PHP_BIN}" ${PHP_ARGS} ${phpArgs} "${SUT_PHP_SCRIPT}" \
 		--output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
 		--total-calls "${TOTAL_NUM_OF_CALLS}" \
 		--method-time "${METHOD_TIME}" \
