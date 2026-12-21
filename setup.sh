@@ -37,10 +37,6 @@ fi
 
 cd "${BASE_DIR}"
 
-JAVA_VERSION=$(java -version)
-
-info "Java version ${JAVA_VERSION}"
-
 # Use --no-daemon to avoid reusing potentially stale Gradle/Kotlin Multiplatform
 # daemon state.
 ./gradlew build
