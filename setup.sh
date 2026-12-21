@@ -72,10 +72,8 @@ fi
 
 checkFile moobench "${MOOBENCH_ARCHIVE}"
 tar -xpf "${MOOBENCH_ARCHIVE}"
-MOOBENCH_BIN="${BASE_DIR}/benchmark/bin/benchmark"
 
 checkFile compile-result "${COMPILE_RESULTS_ARCHIVE}"
 tar -xpf "${COMPILE_RESULTS_ARCHIVE}"
-COMPILE_RESULTS_BIN="${BASE_DIR}/compile-results/bin/compile-results"
 
 # end

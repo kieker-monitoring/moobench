@@ -9,7 +9,6 @@
 **/bin/**
 /.gradle/
 /build/
-/benchmark/**
 /SuT-java/
 /.kotlin/
 
