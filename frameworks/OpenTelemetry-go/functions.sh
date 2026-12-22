@@ -77,6 +77,14 @@ function runOpenTelemetryOtlp {
   stopBackgroundProcess
 }
 
+function runOpenTelemetryReceiver {
+  startOtlpReceiver $1
+  OTEL_TRACES_EXPORTER=otlp OTEL_METRICS_EXPORTER=none \
+    OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4317" OTEL_EXPORTER_OTLP_INSECURE=true \
+    runSuT $1 "${OTEL_GO_BIN}"
+  stopOtlpReceiver
+}
+
 function runOpenTelemetryConsole {
   OTEL_TRACES_EXPORTER=console OTEL_METRICS_EXPORTER=none \
     runSuT $1 "${OTEL_GO_BIN}"
@@ -95,6 +103,7 @@ function executeBenchmark() {
     3) runOpenTelemetryPrometheus 3 ;;
     4) runOpenTelemetryOtlp 4 ;;
     5) runOpenTelemetryConsole 5 ;;
+    7) runOpenTelemetryReceiver 7 ;;
     esac
 
     cleanup

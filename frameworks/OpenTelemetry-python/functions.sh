@@ -104,13 +104,38 @@ function runOpenTelemetryOtlp {
 }
 
 
+function runOpenTelemetryReceiver {
+  local config=$1
+  local loop=$2
+
+  local RAW_CSV="${RESULTS_DIR}/raw-${loop}-${RECURSION_DEPTH}-${config}.csv"
+  local CSV_FILE=$(get_os_path "$RAW_CSV")
+  createOtelConfig $loop $CSV_FILE
+
+  local LOG_FILE="${RESULTS_DIR}/output_${loop}-${RECURSION_DEPTH}-${config}.txt"
+
+  startOtlpReceiver ${config}
+  echo " # Running Config $config: ${TITLE[$config]} (Iter $loop)"
+
+  ENABLE_OTEL="true" \
+    OTEL_SERVICE_NAME="moobench-python" \
+    OTEL_TRACES_EXPORTER="otlp" \
+    OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4317" \
+    OTEL_METRICS_EXPORTER="none" \
+    OTEL_LOGS_EXPORTER="none" \
+    $(perfPrefix ${config}) "${PYTHON}" "$MOOBENCH_BIN_PY" "$CONFIG_FILE" > "$LOG_FILE" 2>&1
+
+  stopOtlpReceiver
+}
+
 function executeBenchmark {
   for config in $MOOBENCH_CONFIGURATIONS; do
     case $config in
     0) runNoInstrumentation 0 $i ;;
     1) runOpenTelemetryNoExport 1 $i ;;
     2) runOpenTelemetryZipkin 2 $i ;;
-    3) runOpenTelemetryOtlp 3 $i ;
+    3) runOpenTelemetryOtlp 3 $i ;;
+    7) runOpenTelemetryReceiver 7 $i ;;
     esac
     sleep 1
   done
