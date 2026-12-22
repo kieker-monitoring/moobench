@@ -33,6 +33,7 @@ function executeBenchmark() {
     4) runOpenTelemetryPrometheus 4 ;;
     5) runOpenTelemetryJaeger 5 ;;
     6) runOpenTelemetryZipkinCassandra 6 ;;
+    7) runOpenTelemetryReceiver 7 ;;
     esac
 
     cleanup
@@ -144,6 +145,24 @@ function runOpenTelemetryJaeger {
         $(energyParams) \
         ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
     stopBackgroundProcess
+    sleep "${SLEEP_TIME}"
+}
+
+function runOpenTelemetryReceiver {
+    # OpenTelemetry Instrumentation, OTLP export to the counting receiver
+    k=$1
+    startOtlpReceiver ${k}
+    info " # ${i}.$RECURSION_DEPTH.${k} ${TITLE[$k]}"
+    export SU_T_JAVA_OPTS="${JAVA_ARGS_OPENTELEMETRY_RECEIVER}"
+    $(perfPrefix ${k}) "${MOOBENCH_BIN}" \
+        --output-filename "${RAWFN}-${i}-${RECURSION_DEPTH}-${k}.csv" \
+        --total-calls "${TOTAL_NUM_OF_CALLS}" \
+        --method-time "${METHOD_TIME}" \
+        --total-threads "${THREADS}" \
+        --recursion-depth "${RECURSION_DEPTH}" \
+        $(energyParams) \
+        ${MORE_PARAMS} &> "${RESULTS_DIR}/output_${i}_${RECURSION_DEPTH}_${k}.txt"
+    stopOtlpReceiver
     sleep "${SLEEP_TIME}"
 }
 

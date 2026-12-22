@@ -228,6 +228,38 @@ function startJaegerOtlp {
   sleep 5
 }
 
+# OTLP/gRPC receiver (tools/receiver-otlp, built by setup.sh) that decodes and
+# counts the spans, but discards them; data sink without the cost of a tracing
+# backend, comparable to the Kieker TCP receiver (tools/receiver-kieker)
+RECEIVER_OTLP_JAR="$(
+            cd "$(dirname "${BASH_SOURCE[0]}")"
+                                                 pwd
+)/tools/receiver-otlp/build/libs/receiver-otlp.jar"
+
+# $1 = configuration index (for the name of the log file)
+function startOtlpReceiver {
+  checkFile receiver-otlp "${RECEIVER_OTLP_JAR}"
+  checkPortsFree 4317
+  java -jar "${RECEIVER_OTLP_JAR}" 4317 &> "${RESULTS_DIR}/receiver-otlp_${i}_${RECURSION_DEPTH}_$1.log" &
+  pid=$!
+  # wait until the port is open, at most 30 seconds
+  for _ in $(seq 1 60); do
+    if isPortOpen 4317; then
+      return
+    fi
+    sleep 0.5
+  done
+  error "OTLP receiver did not open port 4317"
+  exit 1
+}
+
+# Waits for the receiver to terminate, so its log contains the number of
+# received spans (to check whether the SDK dropped spans) and the port is free
+function stopOtlpReceiver {
+  kill "${pid}"
+  wait "${pid}"
+}
+
 function writeConfiguration() {
   uname -a > "${RESULTS_DIR}/configuration.txt"
   "${JAVA_BIN}" ${JAVA_ARGS} -version 2>> "${RESULTS_DIR}/configuration.txt"
