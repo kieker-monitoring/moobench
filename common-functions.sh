@@ -43,10 +43,12 @@ function cleanupResults() {
 }
 
 function createRLabels() {
-  # Create R labels
+  # Create R labels for the executed configurations, in the order of
+  # MOOBENCH_CONFIGURATIONS (the R scripts map configuration indices to labels
+  # by their position in configs.indices)
   LABELS=""
-  for I in "${TITLE[@]}"; do
-    title="$I"
+  for I in $MOOBENCH_CONFIGURATIONS; do
+    title="${TITLE[$I]}"
     if [ "$LABELS" == "" ]; then
       LABELS="\"$title\""
     else

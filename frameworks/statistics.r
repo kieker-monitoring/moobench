@@ -53,7 +53,8 @@ report_method_time <- exists("configs.report_method_time") && isTRUE(configs.rep
 drop_outliers <- exists("configs.drop_outliers") && isTRUE(configs.drop_outliers)
 outlierFraction <- 0.005
 
-# number of Kieker writer configurations
+# number of executed configurations; configs.labels contains one label per
+# entry of configs.indices, in the same order
 numberOfWriters <- length(configs.labels)
 recursion_depth <- configs.recursion
 
@@ -88,7 +89,7 @@ for (writer_idx in configs.indices) {
    recordsPerSecond = c()
    rpsLastDuration = 0
    rpsCount = 0
-   array_idx <- writer_idx + 1
+   array_idx <- match(writer_idx, configs.indices)
 
    # loop
    for (loop_counter in (1:configs.loop)) {
@@ -135,7 +136,7 @@ printvalues <- matrix(nrow=8, ncol=numberOfWriters, dimnames=printDimensionNames
 for (writer_idx in configs.indices) {
    idx_mult <- c(1:numberOfValues)
 
-   array_idx <- writer_idx + 1
+   array_idx <- match(writer_idx, configs.indices)
 
    valuesBIG <- resultsBIG[array_idx,idx_mult] / timeUnit
    if (report_method_time) {
@@ -317,7 +318,7 @@ write(paste("- timestamp:", currentTime), file=out_yaml_fn, append=TRUE)
 write("  measurements:", file=out_yaml_fn, append=TRUE)
 
 for (writer_idx in configs.indices) {
-   array_idx <- writer_idx + 1
+   array_idx <- match(writer_idx, configs.indices)
    write(paste("    ", configs.labels[array_idx], ": [",
       mktext(printvalues["mean",array_idx]), ",",
       mktext(printvalues["sd",array_idx]), ",",

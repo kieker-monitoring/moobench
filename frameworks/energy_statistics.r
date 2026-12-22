@@ -64,7 +64,7 @@ if (configs.rapl_max_range > 0) {
 calls_per_run <- results.count * configs.threads # top-level calls (recursion chains)
 method_calls_per_run <- calls_per_run * configs.recursion # individual method calls
 
-energy$label <- configs.labels[energy$config + 1]
+energy$label <- configs.labels[match(energy$config, configs.indices)]
 energy$time_s <- energy$time_ms / 1000
 energy$energy_j <- energy$delta_uj / 1e6
 energy$power_w <- energy$energy_j / energy$time_s
@@ -92,7 +92,7 @@ for (writer_idx in configs.indices) {
   }
   row <- data.frame(
     config = writer_idx,
-    label = configs.labels[writer_idx + 1],
+    label = configs.labels[match(writer_idx, configs.indices)],
     runs = nrow(runs),
     total_time_s = sum(runs$time_s),
     total_energy_j = sum(runs$energy_j),
