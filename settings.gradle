@@ -10,8 +10,8 @@
 rootProject.name = 'moobench'
 
 include 'tools:SuT-java'
-include 'tools:receiver'
-include 'tools:otlp-receiver'
+include 'tools:receiver-kieker'
+include 'tools:receiver-otlp'
 include 'tools:compile-results'
 if (providers.gradleProperty("withKotlin").present) {
     include ':tools:SuT-kotlin'

@@ -67,7 +67,7 @@ PARENT=$(dirname "${RESULTS_DIR}")
 checkDirectory result-base "${PARENT}"
 
 # Find receiver and extract it
-checkFile receiver "receiver/receiver.jar"
+checkFile receiver "receiver-kieker/receiver.jar"
 
 checkFile R-script "${RSCRIPT_PATH}"
 
@@ -93,8 +93,8 @@ MONITORING_CONFIG[5]="text False True 1"
 MONITORING_CONFIG[6]="text False True 2"
 MONITORING_CONFIG[7]="tcp False True 1 5678"
 MONITORING_CONFIG[8]="tcp False True 2 5679"
-RECEIVER[7]="java -jar receiver/receiver.jar 5678"
-RECEIVER[8]="java -jar receiver/receiver.jar 5679"
+RECEIVER[7]="java -jar receiver-kieker/receiver.jar 5678"
+RECEIVER[8]="java -jar receiver-kieker/receiver.jar 5679"
 
 executeAllLoops
 

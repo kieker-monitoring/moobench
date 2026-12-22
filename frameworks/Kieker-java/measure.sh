@@ -51,7 +51,7 @@ mkdir -p $RESULTS_DIR
 PARENT=$(dirname "${RESULTS_DIR}")
 checkDirectory result-base "${PARENT}"
 
-checkFile receiver "receiver/receiver.jar"
+checkFile receiver "receiver-kieker/receiver.jar"
 
 checkFile Agent "${AGENT_JAR}"
 
