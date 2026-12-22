@@ -30,7 +30,7 @@ else
 fi
 
 if [ -z "$MOOBENCH_CONFIGURATIONS" ]; then
-  MOOBENCH_CONFIGURATIONS="0 1 3 4 5"
+  MOOBENCH_CONFIGURATIONS="0 1 3 4 7"
   echo "Setting default configuration $MOOBENCH_CONFIGURATIONS (without text logging)"
 fi
 echo "Running configurations: $MOOBENCH_CONFIGURATIONS"
