@@ -190,7 +190,7 @@ function executeBenchmarkBody() {
 
   if [[ "${RECEIVER_PID}" ]]; then
     if ps -p "${RECEIVER_PID}" > /dev/null; then
-      pkill -f "receiver/receiver.jar 5678"
+      pkill -f "receiver/receiver-kieker.jar 5678"
       sleep 1
     fi
     unset RECEIVER_PID

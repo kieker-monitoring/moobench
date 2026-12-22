@@ -9,10 +9,10 @@ import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;
 /**
  * OTLP/gRPC receiver that decodes and counts the received spans, but does not
  * store or forward them. It is the OpenTelemetry counterpart of the Kieker
- * TCP receiver (tools/receiver): exporters can send their data without the
+ * TCP receiver (tools/receiver-kieker): exporters can send their data without the
  * cost of a tracing backend (e.g., Jaeger) being measured on the same machine.
  *
- * Usage: otlp-receiver [port] (default: 4317, the standard OTLP/gRPC port)
+ * Usage: java -jar receiver-otlp.jar [port] (default: 4317, the standard OTLP/gRPC port)
  *
  * The numbers of received requests and spans are printed when the receiver
  * is terminated (e.g., by SIGTERM), so it can be checked whether the SDK
