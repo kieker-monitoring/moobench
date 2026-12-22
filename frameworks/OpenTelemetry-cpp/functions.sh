@@ -6,10 +6,10 @@ if [ "${BASH_SOURCE[0]}" -ef "$0" ]; then
 	exit 1
 fi
 
-# Builds the OpenTelemetry C++ SDK (trace SDK, Zipkin, OTLP/HTTP and console
-# exporters) into ${OTEL_CPP_INSTALL_DIR}, unless it is already there
+# Builds the OpenTelemetry C++ SDK (trace SDK, Zipkin, OTLP/HTTP, OTLP/gRPC and
+# console exporters) into ${OTEL_CPP_INSTALL_DIR}, unless it is already there
 function getOpenTelemetryCpp {
-	if [ -f "${OTEL_CPP_INSTALL_DIR}/lib/libopentelemetry_trace.so" ]; then
+	if [ -f "${OTEL_CPP_INSTALL_DIR}/lib/libopentelemetry_exporter_otlp_grpc.so" ]; then
 		info "OpenTelemetry C++ ${OTEL_CPP_VERSION} already built"
 		return
 	fi
@@ -26,13 +26,13 @@ function getOpenTelemetryCpp {
 				-DCMAKE_INSTALL_RPATH="${OTEL_CPP_INSTALL_DIR}/lib" \
 				-DCMAKE_INSTALL_LIBDIR=lib \
 				-DBUILD_TESTING=OFF -DWITH_BENCHMARK=OFF -DWITH_EXAMPLES=OFF -DWITH_FUNC_TESTS=OFF \
-				-DWITH_ZIPKIN=ON -DWITH_OTLP_HTTP=ON -DWITH_OTLP_GRPC=OFF \
+				-DWITH_ZIPKIN=ON -DWITH_OTLP_HTTP=ON -DWITH_OTLP_GRPC=ON \
 			&& "${CMAKE_BIN}" --build "${OTEL_CPP_DIR}/build" -j "$(nproc)" \
 			&& "${CMAKE_BIN}" --install "${OTEL_CPP_DIR}/build"
 	} &>"${log}" || {
 		tail -30 "${log}"
 		rm -rf "${OTEL_CPP_DIR}"
-		error "Building OpenTelemetry C++ failed (dependencies: cmake g++ libcurl4-openssl-dev nlohmann-json3-dev libprotobuf-dev protobuf-compiler)"
+		error "Building OpenTelemetry C++ failed (dependencies: cmake g++ libcurl4-openssl-dev nlohmann-json3-dev libprotobuf-dev protobuf-compiler libgrpc++-dev protobuf-compiler-grpc)"
 		exit 1
 	}
 	rm -rf "${OTEL_CPP_DIR}/src" "${OTEL_CPP_DIR}/build"
@@ -117,6 +117,13 @@ function runOpenTelemetryOtlp {
 	stopBackgroundProcess
 }
 
+function runOpenTelemetryReceiver {
+	startOtlpReceiver $1
+	OTEL_TRACES_EXPORTER=otlp OTEL_EXPORTER_OTLP_PROTOCOL=grpc OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4317" \
+		runInstrumented $1
+	stopOtlpReceiver
+}
+
 function runOpenTelemetryConsole {
 	OTEL_TRACES_EXPORTER=console runInstrumented $1
 	if [ ! "$DEBUG" = true ]; then
@@ -133,6 +140,7 @@ function executeBenchmark() {
 		2) runOpenTelemetryZipkin 2 ;;
 		3) runOpenTelemetryOtlp 3 ;;
 		4) runOpenTelemetryConsole 4 ;;
+		7) runOpenTelemetryReceiver 7 ;;
 		esac
 
 		cleanup

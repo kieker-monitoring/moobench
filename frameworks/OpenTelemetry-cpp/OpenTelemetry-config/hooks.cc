@@ -10,9 +10,9 @@
 //   OTEL_TRACES_EXPORTER   none | zipkin | otlp | console   (default: none)
 //   OTEL_TRACES_SAMPLER    always_on | always_off           (default: always_on)
 //   OTEL_SERVICE_NAME      (default: moobench-c)
+//   OTEL_EXPORTER_OTLP_PROTOCOL  http/protobuf | grpc     (default: http/protobuf)
 // The exporters read OTEL_EXPORTER_ZIPKIN_ENDPOINT and
-// OTEL_EXPORTER_OTLP_ENDPOINT / OTEL_EXPORTER_OTLP_TRACES_ENDPOINT themselves
-// (OTLP uses http/protobuf).
+// OTEL_EXPORTER_OTLP_ENDPOINT / OTEL_EXPORTER_OTLP_TRACES_ENDPOINT themselves.
 
 #include <dlfcn.h>
 
@@ -26,6 +26,8 @@
 #include "opentelemetry/exporters/ostream/span_exporter_factory.h"
 #include "opentelemetry/exporters/otlp/otlp_http_exporter_factory.h"
 #include "opentelemetry/exporters/otlp/otlp_http_exporter_options.h"
+#include "opentelemetry/exporters/otlp/otlp_grpc_exporter_factory.h"
+#include "opentelemetry/exporters/otlp/otlp_grpc_exporter_options.h"
 #include "opentelemetry/exporters/zipkin/zipkin_exporter_factory.h"
 #include "opentelemetry/exporters/zipkin/zipkin_exporter_options.h"
 #include "opentelemetry/sdk/common/global_log_handler.h"
@@ -98,6 +100,11 @@ NO_INSTRUMENT __attribute__((constructor)) void initOpenTelemetry() {
     processors.push_back(sdktrace::BatchSpanProcessorFactory::Create(
         opentelemetry::exporter::zipkin::ZipkinExporterFactory::Create(
             opentelemetry::exporter::zipkin::ZipkinExporterOptions()),
+        sdktrace::BatchSpanProcessorOptions()));
+  } else if (exporter == "otlp" && env("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf") == "grpc") {
+    processors.push_back(sdktrace::BatchSpanProcessorFactory::Create(
+        opentelemetry::exporter::otlp::OtlpGrpcExporterFactory::Create(
+            opentelemetry::exporter::otlp::OtlpGrpcExporterOptions()),
         sdktrace::BatchSpanProcessorOptions()));
   } else if (exporter == "otlp") {
     processors.push_back(sdktrace::BatchSpanProcessorFactory::Create(

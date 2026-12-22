@@ -50,7 +50,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc g++ cmake git pkg-config libglib2.0-dev \
-            libcurl4-openssl-dev nlohmann-json3-dev libprotobuf-dev protobuf-compiler
+            libcurl4-openssl-dev nlohmann-json3-dev libprotobuf-dev protobuf-compiler \
+            libgrpc++-dev protobuf-compiler-grpc
       - name: Cache OpenTelemetry C++ SDK
         if: matrix.framework == 'OpenTelemetry-cpp'
         uses: actions/cache@v4

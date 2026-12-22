@@ -83,7 +83,8 @@ To use MooBench, please make sure the following tools are installed:
     * PHP 8.2 or newer (CLI) with OPcache, the PECL extensions `opentelemetry` and `protobuf`, and composer
       (Ubuntu: `sudo apt install php-cli php-dev php-pear composer; sudo pecl install opentelemetry protobuf`, Rocky / Alma: `sudo dnf install php-cli php-opcache php-devel php-pear gcc make && sudo dnf install epel-release && sudo dnf install composer && sudo pecl install opentelemetry protobuf`)
 - For c / c++ all necessary build dependencies, i.e.:
-    * For Rocky / Alma: `sudo dnf install -y epel-release; sudo dnf config-manager --set-enabled crb; sudo dnf install gcc gcc-c++ make cmake git pkgconf-pkg-config glib2-devel libcurl-devel json-devel protobuf-devel protobuf-compiler`
+    * For Rocky / Alma: `sudo dnf install -y epel-release; sudo dnf config-manager --set-enabled crb; sudo dnf install gcc gcc-c++ make cmake git pkgconf-pkg-config glib2-devel libcurl-devel json-devel protobuf-devel protobuf-compiler grpc-devel`
+    * For Ubuntu: `sudo apt install gcc g++ cmake git pkg-config libglib2.0-dev libcurl4-openssl-dev nlohmann-json3-dev libprotobuf-dev protobuf-compiler libgrpc++-dev protobuf-compiler-grpc`
 
 ### Benchmark Execution
 
