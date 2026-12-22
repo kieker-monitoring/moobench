@@ -10,8 +10,6 @@ KIEKER_4_C_REPO_URL="https://github.com/kieker-monitoring/kieker-lang-pack-c.git
 KIEKER_4_C_DIR="${BASE_DIR}/kieker-lang-pack-c"
 KIEKER_4_C_BRANCH="main"
 
-RECEIVER_ARCHIVE="${MAIN_DIR}/tools/receiver/build/distributions/receiver.tar"
-
 SUT_C_DIR="${MAIN_DIR}/tools/SuT-c"
 
 CONFIG_INI_DIR="${BASE_DIR}/config.ini"
