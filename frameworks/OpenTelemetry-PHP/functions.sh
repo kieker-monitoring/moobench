@@ -11,7 +11,7 @@ fi
 function installDependencies {
 	checkFile sut-php "${SUT_PHP_SCRIPT}"
 	checkFile otel-php-hooks "${OTEL_PHP_HOOKS}"
-	for extension in opentelemetry protobuf; do
+	for extension in opentelemetry protobuf grpc; do
 		if ! "${PHP_BIN}" -d extension=${extension} -m 2>/dev/null | grep -qx "${extension}"; then
 			error "PHP extension ${extension} missing, install it with: pecl install ${extension}"
 			exit 1
@@ -19,7 +19,7 @@ function installDependencies {
 	done
 	if [ ! -f "${OTEL_PHP_DIR}/vendor/autoload.php" ]; then
 		checkExecutable composer "${COMPOSER_BIN}"
-		(cd "${OTEL_PHP_DIR}" && "${COMPOSER_BIN}" install --no-dev --no-interaction --ignore-platform-req=ext-opentelemetry) \
+		(cd "${OTEL_PHP_DIR}" && "${COMPOSER_BIN}" install --no-dev --no-interaction --ignore-platform-req=ext-opentelemetry --ignore-platform-req=ext-grpc) \
 			&>"${RESULTS_DIR}/composer-install.txt" \
 			|| { cat "${RESULTS_DIR}/composer-install.txt"; error "composer install for OpenTelemetry-PHP failed"; exit 1; }
 	fi
@@ -76,6 +76,17 @@ function runOpenTelemetryOtlp {
 	stopBackgroundProcess
 }
 
+# ext-grpc is only loaded for this configuration, so that the other
+# configurations are not affected by it
+function runOpenTelemetryReceiver {
+	startOtlpReceiver $1
+	PHP_OTEL_ARGS="${PHP_OTEL_ARGS} -d extension=grpc" \
+		OTEL_TRACES_EXPORTER=otlp OTEL_EXPORTER_OTLP_PROTOCOL=grpc \
+		OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4317" \
+		runInstrumented $1
+	stopOtlpReceiver
+}
+
 function runOpenTelemetryConsole {
 	OTEL_TRACES_EXPORTER=console runInstrumented $1
 	if [ ! "$DEBUG" = true ]; then
@@ -92,6 +103,7 @@ function executeBenchmark() {
 		2) runOpenTelemetryZipkin 2 ;;
 		3) runOpenTelemetryOtlp 3 ;;
 		4) runOpenTelemetryConsole 4 ;;
+		7) runOpenTelemetryReceiver 7 ;;
 		esac
 
 		cleanup

@@ -23,7 +23,7 @@ else
 fi
 
 if [ -z "$MOOBENCH_CONFIGURATIONS" ]; then
-	MOOBENCH_CONFIGURATIONS="0 1 2 3"
+	MOOBENCH_CONFIGURATIONS="0 1 2 3 7"
 	echo "Setting default configuration $MOOBENCH_CONFIGURATIONS (without console logging)"
 fi
 echo "Running configurations: $MOOBENCH_CONFIGURATIONS"
@@ -47,7 +47,7 @@ showParameter
 # PHP version, loaded modules and the exact OpenTelemetry package versions
 {
 	"${PHP_BIN}" ${PHP_ARGS} -v
-	"${PHP_BIN}" ${PHP_ARGS} -d extension=opentelemetry -d extension=protobuf -m
+	"${PHP_BIN}" ${PHP_ARGS} -d extension=opentelemetry -d extension=protobuf -d extension=grpc -m
 } >"${RESULTS_DIR}/php-info.txt"
 cp "${OTEL_PHP_DIR}/composer.lock" "${RESULTS_DIR}/composer.lock"
 

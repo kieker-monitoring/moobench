@@ -9,6 +9,7 @@
         "open-telemetry/sdk": "^1.0",
         "open-telemetry/exporter-zipkin": "^1.0",
         "open-telemetry/exporter-otlp": "^1.0",
+        "open-telemetry/transport-grpc": "^1.0",
         "guzzlehttp/guzzle": "^7.0"
     },
     "config": {
