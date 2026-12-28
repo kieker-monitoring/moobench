@@ -18,7 +18,7 @@ The required output path is overwritten. Diagnostics go to stderr.
 | Option | Default from `init.sh` | Meaning |
 | --- | ---: | --- |
 | `--total-calls` | 2000000 | Number of chains, at least 1 |
-| `--recursion-depth` | 10 | Calls per chain including the leaf, 1 to 1000 |
+| `--recursion-depth` | 10 | Calls per chain including the leaf, at least 1 |
 | `--method-time` | 0 | Minimum busy wait at the leaf in nanoseconds |
 
 The runner uses these defaults directly. All three options take integers.
@@ -26,6 +26,3 @@ As in Java's `MonitoredClassSimple`, the deepest call waits once and returns
 the final timestamp. `benchmarking_thread_nano.js` uses `process.hrtime.bigint()`
 around each chain. It buffers eight bytes per duration and keeps the final
 return value. `benchmark.js` writes the rows after measurement.
-
-This runs the uninstrumented workload directly, without the shared controller
-or statistical analysis. The output omits JVM heap and GC counters.

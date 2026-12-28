@@ -8,15 +8,14 @@
 function monitoredMethod(methodTime, recursionDepth) {
     if (recursionDepth > 1) {
         return monitoredMethod(methodTime, recursionDepth - 1);
+    } else {
+        const exitTime = process.hrtime.bigint() + methodTime;
+        let currentTime;
+        do {
+            currentTime = process.hrtime.bigint();
+        } while (currentTime < exitTime);
+        return currentTime;
     }
-
-    const exitTime = process.hrtime.bigint() + methodTime;
-    let currentTime;
-    do {
-        currentTime = process.hrtime.bigint();
-    } while (currentTime < exitTime);
-
-    return currentTime;
 }
 
 module.exports = { monitoredMethod };

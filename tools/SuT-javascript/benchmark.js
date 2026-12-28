@@ -27,10 +27,6 @@ function parseArguments(args) {
     if (totalCalls < 1 || recursionDepth < 1) {
         throw new Error('total-calls and recursion-depth must be positive');
     }
-    // A conservative initial limit; larger depths need runtime-specific validation.
-    if (recursionDepth > 1000) {
-        throw new Error('recursion-depth must not exceed 1000');
-    }
     const outputFilename = values['output-filename'];
     if (!outputFilename || !outputFilename.trim()) {
         throw new Error('output-filename is required and must not be empty');
