@@ -44,7 +44,7 @@ test('invalid arguments fail before opening the output file', t => {
         ['--total-calls', '0'], ['--total-calls', '1.5'],
         ['--total-calls', '9007199254740992'],
         ['--recursion-depth', '-1'], ['--recursion-depth', '0'],
-        ['--recursion-depth', '1001'], ['--recursion-depth', 'abc'],
+        ['--recursion-depth', '1.5'], ['--recursion-depth', 'abc'],
         ['--method-time', '-1'], ['--method-time', ''],
         ['--total-calls'], ['--unknown', '1'], ['unexpected'],
         ['--output-filename', ''], ['--output-filename'],
@@ -101,9 +101,9 @@ test('uses init.sh workload defaults and accepts explicit overrides', () => {
     });
     assert.deepEqual(parseArguments([
         '--output-filename', 'other.csv', '--total-calls', '7',
-        '--recursion-depth', '4', '--method-time', '123',
+        '--recursion-depth', '1001', '--method-time', '123',
     ]), {
-        totalCalls: 7, recursionDepth: 4, methodTime: 123n, outputFilename: 'other.csv',
+        totalCalls: 7, recursionDepth: 1001, methodTime: 123n, outputFilename: 'other.csv',
     });
 });
 
