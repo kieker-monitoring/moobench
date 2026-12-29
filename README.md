@@ -81,7 +81,8 @@ To use MooBench, please make sure the following tools are installed:
     * A JDK, since Zipkin is used as trace receiver
 - For PHP (OpenTelemetry):
     * PHP 8.2 or newer (CLI) with OPcache, the PECL extensions `opentelemetry`, `protobuf` and `grpc` (compiling `grpc` takes a while), and composer
-      (Ubuntu: `sudo apt install php-cli php-dev php-pear g++ zlib1g-dev composer; sudo pecl install opentelemetry protobuf grpc`, Rocky / Alma: `sudo dnf install php-cli php-opcache php-devel php-pear gcc gcc-c++ make zlib-devel && sudo dnf install epel-release && sudo dnf install composer && sudo pecl install opentelemetry protobuf grpc`)
+    * Ubuntu: `sudo apt install php-cli php-dev php-pear g++ zlib1g-dev composer; sudo pecl install opentelemetry protobuf grpc`
+    * Rocky / Alma: `sudo dnf install php-cli php-opcache php-devel php-pear gcc gcc-c++ make zlib-devel && sudo dnf install epel-release && sudo dnf install composer && sudo pecl install opentelemetry protobuf` (pecl currently has an issue with grpc on Rocky / Alma *on x86-64-v3*; use `CC="gcc -mno-bmi2" CXX="g++ -mno-bmi2" pecl install grpc` as root; it should be added to the regular pecl commands again after a fix)
 - For c / c++ all necessary build dependencies, i.e.:
     * For Rocky / Alma: `sudo dnf install -y epel-release; sudo dnf config-manager --set-enabled crb; sudo dnf install gcc gcc-c++ make cmake git pkgconf-pkg-config glib2-devel libcurl-devel json-devel protobuf-devel protobuf-compiler grpc-devel`
     * For Ubuntu: `sudo apt install gcc g++ cmake git pkg-config libglib2.0-dev libcurl4-openssl-dev nlohmann-json3-dev libprotobuf-dev protobuf-compiler libgrpc++-dev protobuf-compiler-grpc`
