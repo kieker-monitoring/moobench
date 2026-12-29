@@ -28,9 +28,9 @@ function runNoInstrumentation {
   local CSV_FILE=$(get_os_path "$RAW_CSV")
   createOtelConfig $loop $CSV_FILE
 
-  local LOG_FILE="${RESULTS_DIR}/output_${loop}-${RECURSION_DEPTH}-${config}.txt"
+  local LOG_FILE="${RESULTS_DIR}/output_${loop}_${RECURSION_DEPTH}_${config}.txt"
 
-  echo " # Running Config $config: ${TITLE[$config]} (Iter $loop)"
+  info " # ${loop}.${RECURSION_DEPTH}.${config} ${TITLE[$config]}"
 
   ENABLE_OTEL="false" \
     $(perfPrefix ${config}) "${PYTHON}" "$MOOBENCH_BIN_PY" "$CONFIG_FILE" > "$LOG_FILE" 2>&1
@@ -44,9 +44,9 @@ function runOpenTelemetryNoExport {
   local CSV_FILE=$(get_os_path "$RAW_CSV")
   createOtelConfig $loop $CSV_FILE
 
-  local LOG_FILE="${RESULTS_DIR}/output_${loop}-${RECURSION_DEPTH}-${config}.txt"
+  local LOG_FILE="${RESULTS_DIR}/output_${loop}_${RECURSION_DEPTH}_${config}.txt"
 
-  echo " # Running Config $config: ${TITLE[$config]} (Iter $loop)"
+  info " # ${loop}.${RECURSION_DEPTH}.${config} ${TITLE[$config]}"
 
   ENABLE_OTEL="true" \
     OTEL_TRACES_EXPORTER="none" \
@@ -63,10 +63,10 @@ function runOpenTelemetryZipkin {
   local CSV_FILE=$(get_os_path "$RAW_CSV")
   createOtelConfig $loop $CSV_FILE
 
-  local LOG_FILE="${RESULTS_DIR}/output_${loop}-${RECURSION_DEPTH}-${config}.txt"
+  local LOG_FILE="${RESULTS_DIR}/output_${loop}_${RECURSION_DEPTH}_${config}.txt"
 
   startZipkin
-  echo " # Running Config $config: ${TITLE[$config]} (Iter $loop)"
+  info " # ${loop}.${RECURSION_DEPTH}.${config} ${TITLE[$config]}"
 
   ENABLE_OTEL="true" \
     OTEL_SERVICE_NAME="moobench-python" \
@@ -87,10 +87,10 @@ function runOpenTelemetryOtlp {
   local CSV_FILE=$(get_os_path "$RAW_CSV")
   createOtelConfig $loop $CSV_FILE
 
-  local LOG_FILE="${RESULTS_DIR}/output_${loop}-${RECURSION_DEPTH}-${config}.txt"
+  local LOG_FILE="${RESULTS_DIR}/output_${loop}_${RECURSION_DEPTH}_${config}.txt"
 
   startJaegerOtlp
-  echo " # Running Config $config: ${TITLE[$config]} (Iter $loop)"
+  info " # ${loop}.${RECURSION_DEPTH}.${config} ${TITLE[$config]}"
 
   ENABLE_OTEL="true" \
     OTEL_SERVICE_NAME="moobench-python" \
@@ -112,10 +112,10 @@ function runOpenTelemetryReceiver {
   local CSV_FILE=$(get_os_path "$RAW_CSV")
   createOtelConfig $loop $CSV_FILE
 
-  local LOG_FILE="${RESULTS_DIR}/output_${loop}-${RECURSION_DEPTH}-${config}.txt"
+  local LOG_FILE="${RESULTS_DIR}/output_${loop}_${RECURSION_DEPTH}_${config}.txt"
 
   startOtlpReceiver ${config}
-  echo " # Running Config $config: ${TITLE[$config]} (Iter $loop)"
+  info " # ${loop}.${RECURSION_DEPTH}.${config} ${TITLE[$config]}"
 
   ENABLE_OTEL="true" \
     OTEL_SERVICE_NAME="moobench-python" \
