@@ -40,7 +40,7 @@ function runThreadScaling {
       echo "File results-$framework/results.zip missing; aborting"
       exit 1
     fi
-    zip -jqr ${RESULTS_DIR}/output-$threads.zip results-$framework/output_*
+    zip -jqr ${RESULTS_DIR}/output-$threads.zip results-$framework/output_* results-$framework/receiver-*.log
     rm results-$framework/output_*
 
     mv results-$framework/results.zip ${RESULTS_DIR}/results-$threads.zip
@@ -72,7 +72,7 @@ function runDepthScaling {
       exit 1
     fi
 
-    zip -jqr ${RESULTS_DIR}/output-$RECURSION_DEPTH.zip results-$framework/output_*
+    zip -jqr ${RESULTS_DIR}/output-$RECURSION_DEPTH.zip results-$framework/output_* results-$framework/receiver-*.log
     rm results-$framework/output_*
 
     mv results-$framework/results.zip ${RESULTS_DIR}/results-$RECURSION_DEPTH.zip
@@ -99,7 +99,7 @@ function runGridScaling {
         exit 1
       fi
 
-      zip -jqr ${RESULTS_DIR}/output-${threads}-${depth}.zip results-$framework/output_*
+      zip -jqr ${RESULTS_DIR}/output-${threads}-${depth}.zip results-$framework/output_* results-$framework/receiver-*.log
       rm results-$framework/output_*
 
       mv results-$framework/results.zip ${RESULTS_DIR}/results-${threads}-${depth}.zip
