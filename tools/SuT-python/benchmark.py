@@ -101,9 +101,8 @@ for i in range(total_calls):
     start_ns = time.time_ns()
 
     if OTEL_AVAILABLE and tracer:
-        with tracer.start_as_current_span("root"):
-            monitored_application.monitored_method_otel(method_time, recursion_depth,
-                                                        tracer=tracer)
+        monitored_application.monitored_method_otel(method_time, recursion_depth,
+                                                    tracer=tracer)
     else:
         monitored_application.monitored_method(method_time, recursion_depth)
 
